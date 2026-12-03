@@ -1,26 +1,107 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Temas do app. Cada tema define as mesmas variáveis;
+  o atributo data-tema no <html> escolhe qual vale.
+  Noite Estrelada é o padrão e a cor da marca.
+*/
+:root,
+[data-tema="noite"] {
+  color-scheme: dark;
+  --t-fundo: #121638;
+  --t-superficie: #1e2452;
+  --t-tinta: #eeeaff;
+  --t-suave: #aeabdb;
+  --t-destaque: #f5c86a;
+  --t-sobre-destaque: #121638;
+  --t-ceu1: #0b0e29;
+  --t-ceu2: #2b3172;
+  --t-astro: #f5c86a;
+  --t-morro1: #262d6a;
+  --t-morro2: #171c48;
+}
+
+[data-tema="aquarela"] {
+  color-scheme: light;
+  --t-fundo: #fdf3ec;
+  --t-superficie: #f3e8f8;
+  --t-tinta: #3b3356;
+  --t-suave: #6f6588;
+  --t-destaque: #8a63d2;
+  --t-sobre-destaque: #ffffff;
+  --t-ceu1: #fde0cf;
+  --t-ceu2: #e6d8fb;
+  --t-astro: #ffb88a;
+  --t-morro1: #c6ebdc;
+  --t-morro2: #9fd8c2;
+}
+
+[data-tema="mar"] {
+  color-scheme: dark;
+  --t-fundo: #08303d;
+  --t-superficie: #0f4454;
+  --t-tinta: #e2fbf8;
+  --t-suave: #94c8c8;
+  --t-destaque: #ff8f75;
+  --t-sobre-destaque: #08303d;
+  --t-ceu1: #0b5568;
+  --t-ceu2: #05232e;
+  --t-astro: #5fd6cb;
+  --t-morro1: #0d6070;
+  --t-morro2: #073a47;
+}
+
+[data-tema="sol"] {
+  color-scheme: light;
+  --t-fundo: #fff4e4;
+  --t-superficie: #ffe6cf;
+  --t-tinta: #4a2440;
+  --t-suave: #7f5468;
+  --t-destaque: #d9572b;
+  --t-sobre-destaque: #ffffff;
+  --t-ceu1: #ffd79c;
+  --t-ceu2: #f59a7a;
+  --t-astro: #fff1c4;
+  --t-morro1: #e98a69;
+  --t-morro2: #c25f78;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-fundo: var(--t-fundo);
+  --color-superficie: var(--t-superficie);
+  --color-tinta: var(--t-tinta);
+  --color-suave: var(--t-suave);
+  --color-destaque: var(--t-destaque);
+  --color-sobre-destaque: var(--t-sobre-destaque);
+  --font-titulo: var(--fonte-titulo);
+  --font-sans: var(--fonte-texto);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--t-fundo);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--t-fundo);
+  color: var(--t-tinta);
+  font-family: var(--fonte-texto), system-ui, sans-serif;
+  transition: background-color 0.4s, color 0.4s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--fonte-titulo), var(--fonte-texto), sans-serif;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
 }
