@@ -6,7 +6,7 @@ import { faixaDaIdade, PALAVRAS_POR_MINUTO } from "./idade";
 import type { PerfilCrianca } from "./perfis";
 
 /** Modelo usado nas histórias. Trocar aqui muda o custo e a qualidade de todas. */
-export const MODELO = "claude-opus-5-5";
+export const MODELO = "claude-sonnet-5-5";
 
 const Saida = z.object({
   titulo: z.string().describe("Título curto e encantador, com o nome da criança"),
