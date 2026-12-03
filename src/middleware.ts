@@ -33,12 +33,6 @@ export async function middleware(request: NextRequest) {
   if (!user && caminho.startsWith("/api/")) {
     return NextResponse.json({ erro: "Entre de novo na sua conta." }, { status: 401 });
   }
-  // Quem ainda não é cliente e abre o endereço principal vê a página de vendas.
-  if (!user && caminho === "/") {
-    const url = request.nextUrl.clone();
-    url.pathname = "/vendas";
-    return NextResponse.rewrite(url);
-  }
   if (!user && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";

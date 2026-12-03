@@ -120,6 +120,44 @@ function CelularInicio({ className = "" }: { className?: string }) {
   );
 }
 
+// Estrelas do céu: posição (em %), tamanho, cor e atraso do piscar.
+type Estrela = [number, number, number, string, number, "estrela" | "brilho"];
+const ESTRELAS: Estrela[] = [
+  [6, 13, 14, "#F5C86A", 0, "estrela"],
+  [21, 17, 10, "#EEEAFF", 1.2, "brilho"],
+  [36, 12, 18, "#EEEAFF", 2.1, "brilho"],
+  [50, 12, 10, "#AEABDB", 1.8, "estrela"],
+  [63, 15, 16, "#F5C86A", 2.6, "brilho"],
+  [78, 13, 12, "#EEEAFF", 0.3, "estrela"],
+  [95, 34, 12, "#F5C86A", 2.9, "estrela"],
+  [97, 60, 18, "#EEEAFF", 1.5, "brilho"],
+  [93, 88, 10, "#AEABDB", 0.9, "brilho"],
+  [2, 70, 9, "#AEABDB", 2.3, "estrela"],
+  [1, 40, 12, "#EEEAFF", 0.6, "brilho"],
+  [44, 96, 12, "#F5C86A", 3.2, "estrela"],
+];
+
+/** Estrelas que piscam devagar. Ficam atrás do conteúdo. */
+function CeuEstrelado({ poucas = false }: { poucas?: boolean }) {
+  const lista = poucas ? ESTRELAS.filter((_, i) => i % 2 === 0) : ESTRELAS;
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden>
+      {lista.map(([x, y, tam, cor, atraso, tipo], i) => {
+        const Icone = tipo === "estrela" ? Star : Sparkle;
+        return (
+          <Icone
+            key={i}
+            size={tam}
+            weight="fill"
+            className={`${s.pisca} absolute`}
+            style={{ left: `${x}%`, top: `${y}%`, color: cor, animationDelay: `${atraso}s` }}
+          />
+        );
+      })}
+    </div>
+  );
+}
+
 const TEMAS_DA_VIDA = [
   { texto: "Medo do escuro", estilo: "bg-[#121638] text-[#EEEAFF] -rotate-6" },
   { texto: "Palavras novas", estilo: "bg-[#EEEAFF] text-[#121638] rotate-3" },
@@ -177,10 +215,12 @@ export default function PaginaVendas() {
     <div className="min-h-dvh bg-[#121638] font-sans text-[#EEEAFF]">
       {/* Topo */}
       <section className={`${s.ceu} relative overflow-hidden`}>
+        <CeuEstrelado />
+        <span className={`${s.cadente} pointer-events-none absolute`} aria-hidden />
         <Moon
-          size={420}
+          size={220}
           weight="fill"
-          className="pointer-events-none absolute -right-28 top-24 text-[#1E2452] md:-right-10 md:top-6"
+          className="pointer-events-none absolute right-4 top-[76px] size-[84px] text-[#F5C86A] drop-shadow-[0_0_36px_rgba(245,200,106,0.55)] md:right-[7%] md:top-16 md:size-[200px]"
           aria-hidden
         />
         <header className="relative mx-auto flex h-18 max-w-6xl items-center gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
@@ -209,7 +249,7 @@ export default function PaginaVendas() {
           </Link>
         </header>
 
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-24 pt-10 md:grid-cols-[1.35fr_1fr] md:items-end md:px-8 md:pb-32 md:pt-20">
+        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-24 pt-24 md:grid-cols-[1.35fr_1fr] md:items-end md:px-8 md:pb-32 md:pt-56">
           <div className={s.entra}>
             <h1 className="font-titulo text-[2.6rem] font-extrabold leading-[1.05] md:text-6xl">
               Histórias de dormir em que <span className="text-[#F5C86A]">seu filho</span> é o herói
@@ -305,7 +345,9 @@ export default function PaginaVendas() {
         </section>
 
         {/* Do perfil para a história */}
-        <section className="mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-28">
+        <section className="relative overflow-hidden">
+          <CeuEstrelado poucas />
+          <div className="relative mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-28">
           <h2 className="mx-auto max-w-[18ch] text-center font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-5xl">
             Você conta. <span className="text-[#F5C86A]">A história nasce.</span>
           </h2>
@@ -335,6 +377,7 @@ export default function PaginaVendas() {
             <div className="hidden size-36 place-items-center rounded-[28px] bg-[#1E2452] md:col-start-3 md:row-start-3 md:grid" aria-hidden>
               <Sparkle size={64} weight="fill" className="text-[#AEABDB]" />
             </div>
+          </div>
           </div>
         </section>
 
@@ -406,8 +449,9 @@ export default function PaginaVendas() {
         </section>
 
         {/* Fechamento */}
-        <section className={`${s.ceu} px-4 py-20 md:px-8 md:py-28`}>
-          <div className="mx-auto max-w-6xl text-center">
+        <section className={`${s.ceu} relative overflow-hidden px-4 py-20 md:px-8 md:py-28`}>
+          <CeuEstrelado />
+          <div className="relative mx-auto max-w-6xl text-center">
             <span className="inline-block">
               <Logo tamanho={64} />
             </span>

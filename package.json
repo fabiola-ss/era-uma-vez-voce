@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "exportar-vendas": "node scripts/exportar-vendas.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.16.0",
