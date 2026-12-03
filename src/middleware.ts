@@ -30,6 +30,9 @@ export async function middleware(request: NextRequest) {
   const caminho = request.nextUrl.pathname;
   const publica = PUBLICAS.some((p) => caminho === p || caminho.startsWith(`${p}/`));
 
+  if (!user && caminho.startsWith("/api/")) {
+    return NextResponse.json({ erro: "Entre de novo na sua conta." }, { status: 401 });
+  }
   if (!user && !publica) {
     const url = request.nextUrl.clone();
     url.pathname = "/entrar";

@@ -1,13 +1,37 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { EscrevendoHistoria } from "./EscrevendoHistoria";
 import { listarPerfis, type PerfilCrianca } from "@/lib/perfis";
 
 export function HoraDaHistoria() {
   const [criancas, setCriancas] = useState<PerfilCrianca[] | null>(null);
   const [escolhida, setEscolhida] = useState<string>("");
   const [falhou, setFalhou] = useState(false);
+  const [tema, setTema] = useState("");
+  const [escrevendo, setEscrevendo] = useState(false);
+  const [erro, setErro] = useState("");
+  const router = useRouter();
+
+  async function criarHistoria(criancaId: string) {
+    setErro("");
+    setEscrevendo(true);
+    try {
+      const resposta = await fetch("/api/historias", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ criancaId, tema }),
+      });
+      const dados = await resposta.json().catch(() => ({}));
+      if (!resposta.ok || !dados.id) throw new Error(dados.erro || "Não conseguimos escrever a história agora. Tente de novo.");
+      router.push(`/historia/${dados.id}`);
+    } catch (e) {
+      setEscrevendo(false);
+      setErro(e instanceof TypeError ? "Sem internet agora. Confira a conexão e tente de novo." : (e as Error).message);
+    }
+  }
 
   useEffect(() => {
     listarPerfis()
@@ -91,12 +115,31 @@ export function HoraDaHistoria() {
           Adicionar
         </Link>
       </div>
-      <Link
-        href="/historia/exemplo"
-        className="mt-4 flex h-14 items-center justify-center rounded-full bg-destaque text-lg font-extrabold text-sobre-destaque active:scale-95"
+      <label htmlFor="tema" className="mt-4 block font-bold">
+        Sobre o que vai ser hoje? <span className="font-normal text-suave">(opcional)</span>
+      </label>
+      <input
+        id="tema"
+        value={tema}
+        onChange={(e) => setTema(e.target.value)}
+        maxLength={120}
+        placeholder="Ex.: um dinossauro que tinha medo do escuro"
+        className="mt-2 h-12 w-full rounded-2xl border-2 border-tinta/15 bg-fundo px-4 outline-none placeholder:text-suave/70 focus:border-destaque"
+      />
+      {erro && (
+        <p role="alert" className="mt-3 font-semibold text-destaque">
+          {erro}
+        </p>
+      )}
+      <button
+        type="button"
+        onClick={() => criarHistoria(atual.id)}
+        disabled={escrevendo}
+        className="mt-4 flex h-14 w-full items-center justify-center rounded-full bg-destaque text-lg font-extrabold text-sobre-destaque active:scale-95 disabled:opacity-60"
       >
         Criar a história de {atual.apelido || atual.nome}
-      </Link>
+      </button>
+      {escrevendo && <EscrevendoHistoria nome={atual.apelido || atual.nome} />}
       <Link href={`/crianca?id=${atual.id}`} className="mt-1 flex h-11 items-center justify-center text-sm font-semibold text-suave">
         Editar perfil de {atual.apelido || atual.nome}
       </Link>

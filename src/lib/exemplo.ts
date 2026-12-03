@@ -61,9 +61,3 @@ export const historiaExemplo: Historia = {
     "Você já ajudou alguém que estava triste? Como foi?",
   ],
 };
-
-export const historiasRecentes = [
-  { id: "exemplo", titulo: "Pedro e o Foguete de Estrelas", nome: "Pedro", quando: "Hoje" },
-  { id: "exemplo", titulo: "Alice e a Tartaruga que Brilhava", nome: "Alice", quando: "Ontem" },
-  { id: "exemplo", titulo: "Pedro e o Dinossauro Tímido", nome: "Pedro", quando: "2 dias atrás" },
-];

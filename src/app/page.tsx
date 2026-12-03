@@ -1,11 +1,10 @@
-import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Cena } from "@/components/Cena";
 import { SeletorTema } from "@/components/SeletorTema";
 import { AvisoInstalar } from "@/components/AvisoInstalar";
 import { HoraDaHistoria } from "@/components/HoraDaHistoria";
 import { BotaoSair } from "@/components/BotaoSair";
-import { historiasRecentes } from "@/lib/exemplo";
+import { HistoriasRecentes } from "@/components/HistoriasRecentes";
 
 export default function Inicio() {
   return (
@@ -32,27 +31,7 @@ export default function Inicio() {
 
       <AvisoInstalar />
 
-      <section>
-        <h2 className="text-xl font-bold">Histórias recentes</h2>
-        <ul className="mt-3 divide-y divide-tinta/10 rounded-3xl bg-superficie">
-          {historiasRecentes.map((h, i) => (
-            <li key={i}>
-              <Link href={`/historia/${h.id}`} className="flex items-center justify-between gap-3 px-4 py-3.5">
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">{h.titulo}</span>
-                  <span className="block text-sm text-suave">
-                    {h.nome} · {h.quando}
-                  </span>
-                </span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-suave" aria-hidden="true">
-                  <path d="M9 6l6 6-6 6" />
-                </svg>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <p className="mt-2 px-1 text-xs text-suave">Histórias de exemplo, até o gerador ficar pronto.</p>
-      </section>
+      <HistoriasRecentes />
 
       <section className="rounded-3xl bg-superficie p-4">
         <SeletorTema rotulo="Tema do app" />

@@ -1,26 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Crianca, Historia } from "@/lib/exemplo";
+import { supabaseNavegador } from "@/lib/supabase/cliente";
 import { Cena } from "./Cena";
 import { SeletorTema } from "./SeletorTema";
 
 const TAMANHOS = [17, 19, 22, 25];
 const CHAVE_TAMANHO = "era-uma-vez:tamanho-letra";
 
-export function Leitura({ historia, crianca }: { historia: Historia; crianca: Crianca }) {
+type Props = {
+  historia: Historia;
+  crianca: Crianca;
+  /** Histórias reais guardam diário e favorito no banco; o exemplo guarda só no aparelho. */
+  salvarNoBanco?: boolean;
+  diarioInicial?: string;
+  favoritaInicial?: boolean;
+};
+
+type EstadoDiario = "" | "salvando" | "salvo" | "erro";
+
+export function Leitura({ historia, crianca, salvarNoBanco = false, diarioInicial = "", favoritaInicial = false }: Props) {
   const [tamanho, setTamanho] = useState(1);
-  const [anotacao, setAnotacao] = useState("");
+  const [anotacao, setAnotacao] = useState(diarioInicial);
+  const [estadoDiario, setEstadoDiario] = useState<EstadoDiario>("");
+  const [favorita, setFavorita] = useState(favoritaInicial);
+  const espera = useRef<ReturnType<typeof setTimeout>>(undefined);
   const chaveDiario = `era-uma-vez:diario:${historia.id}`;
 
   useEffect(() => {
     try {
       const t = Number(localStorage.getItem(CHAVE_TAMANHO));
       if (t >= 0 && t < TAMANHOS.length) setTamanho(t);
-      setAnotacao(localStorage.getItem(chaveDiario) ?? "");
+      if (!salvarNoBanco) setAnotacao(localStorage.getItem(chaveDiario) ?? "");
     } catch {}
-  }, [chaveDiario]);
+  }, [chaveDiario, salvarNoBanco]);
+
+  useEffect(() => () => clearTimeout(espera.current), []);
 
   function mudarTamanho(passo: number) {
     const novo = Math.min(TAMANHOS.length - 1, Math.max(0, tamanho + passo));
@@ -32,9 +49,28 @@ export function Leitura({ historia, crianca }: { historia: Historia; crianca: Cr
 
   function salvarAnotacao(texto: string) {
     setAnotacao(texto);
-    try {
-      localStorage.setItem(chaveDiario, texto);
-    } catch {}
+    if (!salvarNoBanco) {
+      try {
+        localStorage.setItem(chaveDiario, texto);
+      } catch {}
+      return;
+    }
+    // Espera a pessoa parar de digitar um pouquinho antes de guardar.
+    setEstadoDiario("salvando");
+    clearTimeout(espera.current);
+    espera.current = setTimeout(async () => {
+      const { error } = await supabaseNavegador()
+        .from("diario")
+        .upsert({ historia_id: historia.id, texto: texto.slice(0, 2000) });
+      setEstadoDiario(error ? "erro" : "salvo");
+    }, 800);
+  }
+
+  async function trocarFavorita() {
+    const nova = !favorita;
+    setFavorita(nova);
+    const { error } = await supabaseNavegador().from("historias").update({ favorita: nova }).eq("id", historia.id);
+    if (error) setFavorita(!nova);
   }
 
   return (
@@ -46,6 +82,19 @@ export function Leitura({ historia, crianca }: { historia: Historia; crianca: Cr
           </svg>
         </Link>
         <div className="flex items-center gap-1" role="group" aria-label="Tamanho da letra">
+          {salvarNoBanco && (
+            <button
+              type="button"
+              onClick={trocarFavorita}
+              aria-pressed={favorita}
+              aria-label={favorita ? "Tirar dos favoritos" : "Guardar nos favoritos"}
+              className="grid size-11 place-items-center rounded-full text-destaque"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill={favorita ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+              </svg>
+            </button>
+          )}
           <button type="button" onClick={() => mudarTamanho(-1)} disabled={tamanho === 0} aria-label="Diminuir letra" className="grid size-11 place-items-center rounded-full font-bold disabled:opacity-30">
             A−
           </button>
@@ -121,9 +170,15 @@ export function Leitura({ historia, crianca }: { historia: Historia; crianca: Cr
             value={anotacao}
             onChange={(e) => salvarAnotacao(e.target.value)}
             rows={4}
+            maxLength={2000}
             placeholder={`Ex.: ${crianca.nome} disse que a estrelinha ia se chamar Brilhinho.`}
             className="mt-3 w-full resize-y rounded-2xl border-2 border-tinta/15 bg-fundo p-3 text-base outline-none placeholder:text-suave/70 focus:border-destaque"
           />
+          <p className="mt-1 h-5 text-sm text-suave" aria-live="polite">
+            {estadoDiario === "salvando" && "Guardando..."}
+            {estadoDiario === "salvo" && "Guardado no diário"}
+            {estadoDiario === "erro" && "Não conseguimos guardar. Confira a internet."}
+          </p>
         </div>
 
         <div className="rounded-3xl bg-superficie p-4">

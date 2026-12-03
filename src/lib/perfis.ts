@@ -25,7 +25,7 @@ export type PerfilCrianca = {
   criadoEm: string;
 };
 
-type Linha = {
+export type Linha = {
   id: string;
   nome: string;
   apelido: string;
@@ -43,10 +43,10 @@ type Linha = {
   criado_em: string;
 };
 
-const COLUNAS =
+export const COLUNAS =
   "id, nome, apelido, idade, genero, personalidade, cores, temas, animal_favorito, objeto_querido, pessoas, momentos, momento_livre, duracao, criado_em";
 
-function deLinha(l: Linha): PerfilCrianca {
+export function deLinha(l: Linha): PerfilCrianca {
   return {
     id: l.id,
     nome: l.nome,
