@@ -1,6 +1,7 @@
-// Perfis das crianças.
-// Por enquanto ficam guardados no próprio aparelho. Quando o Supabase
-// estiver conectado, só estas funções mudam; as telas continuam iguais.
+// Perfis das crianças, guardados no Supabase.
+// Cada família só enxerga as próprias crianças (regras de segurança no banco).
+
+import { supabaseNavegador } from "./supabase/cliente";
 
 export type Genero = "menino" | "menina" | "neutro";
 
@@ -24,7 +25,64 @@ export type PerfilCrianca = {
   criadoEm: string;
 };
 
-const CHAVE = "era-uma-vez:criancas";
+type Linha = {
+  id: string;
+  nome: string;
+  apelido: string;
+  idade: number;
+  genero: Genero;
+  personalidade: string[];
+  cores: string[];
+  temas: string[];
+  animal_favorito: string;
+  objeto_querido: string;
+  pessoas: PessoaImportante[];
+  momentos: string[];
+  momento_livre: string;
+  duracao: number;
+  criado_em: string;
+};
+
+const COLUNAS =
+  "id, nome, apelido, idade, genero, personalidade, cores, temas, animal_favorito, objeto_querido, pessoas, momentos, momento_livre, duracao, criado_em";
+
+function deLinha(l: Linha): PerfilCrianca {
+  return {
+    id: l.id,
+    nome: l.nome,
+    apelido: l.apelido,
+    idade: l.idade,
+    genero: l.genero,
+    personalidade: l.personalidade,
+    cores: l.cores,
+    temas: l.temas,
+    animalFavorito: l.animal_favorito,
+    objetoQuerido: l.objeto_querido,
+    pessoas: l.pessoas,
+    momentos: l.momentos,
+    momentoLivre: l.momento_livre,
+    duracao: l.duracao,
+    criadoEm: l.criado_em,
+  };
+}
+
+function paraLinha(p: PerfilCrianca) {
+  return {
+    nome: p.nome.trim(),
+    apelido: p.apelido.trim(),
+    idade: p.idade,
+    genero: p.genero,
+    personalidade: p.personalidade,
+    cores: p.cores,
+    temas: p.temas,
+    animal_favorito: p.animalFavorito.trim(),
+    objeto_querido: p.objetoQuerido.trim(),
+    pessoas: p.pessoas,
+    momentos: p.momentos,
+    momento_livre: p.momentoLivre.trim(),
+    duracao: p.duracao,
+  };
+}
 
 export function perfilVazio(): PerfilCrianca {
   return {
@@ -46,40 +104,34 @@ export function perfilVazio(): PerfilCrianca {
   };
 }
 
-export function listarPerfis(): PerfilCrianca[] {
-  try {
-    const bruto = localStorage.getItem(CHAVE);
-    return bruto ? (JSON.parse(bruto) as PerfilCrianca[]) : [];
-  } catch {
-    return [];
-  }
+export async function listarPerfis(): Promise<PerfilCrianca[]> {
+  const { data, error } = await supabaseNavegador()
+    .from("criancas")
+    .select(COLUNAS)
+    .order("criado_em", { ascending: true });
+  if (error) throw error;
+  return (data as Linha[]).map(deLinha);
 }
 
-export function buscarPerfil(id: string): PerfilCrianca | undefined {
-  return listarPerfis().find((p) => p.id === id);
+export async function buscarPerfil(id: string): Promise<PerfilCrianca | undefined> {
+  const { data, error } = await supabaseNavegador().from("criancas").select(COLUNAS).eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? deLinha(data as Linha) : undefined;
 }
 
-export function salvarPerfil(perfil: PerfilCrianca): PerfilCrianca {
-  const salvo: PerfilCrianca = {
-    ...perfil,
-    nome: perfil.nome.trim(),
-    apelido: perfil.apelido.trim(),
-    id: perfil.id || crypto.randomUUID(),
-    criadoEm: perfil.criadoEm || new Date().toISOString(),
-  };
-  const outros = listarPerfis().filter((p) => p.id !== salvo.id);
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify([...outros, salvo]));
-  } catch {
-    // Sem armazenamento disponível: o perfil vale só nesta visita.
-  }
-  return salvo;
+export async function salvarPerfil(perfil: PerfilCrianca): Promise<PerfilCrianca> {
+  const supabase = supabaseNavegador();
+  const consulta = perfil.id
+    ? supabase.from("criancas").update(paraLinha(perfil)).eq("id", perfil.id)
+    : supabase.from("criancas").insert(paraLinha(perfil));
+  const { data, error } = await consulta.select(COLUNAS).single();
+  if (error) throw error;
+  return deLinha(data as Linha);
 }
 
-export function apagarPerfil(id: string) {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(listarPerfis().filter((p) => p.id !== id)));
-  } catch {}
+export async function apagarPerfil(id: string) {
+  const { error } = await supabaseNavegador().from("criancas").delete().eq("id", id);
+  if (error) throw error;
 }
 
 // Opções do questionário.

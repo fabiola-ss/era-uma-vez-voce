@@ -95,12 +95,14 @@ export function Questionario() {
   const [passo, setPasso] = useState(0);
   const [erro, setErro] = useState("");
   const [novaPessoa, setNovaPessoa] = useState({ nome: "", relacao: "Avó" });
+  const [salvando, setSalvando] = useState(false);
   const topo = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!editandoId) return;
-    const existente = buscarPerfil(editandoId);
-    if (existente) setPerfil(existente);
+    buscarPerfil(editandoId)
+      .then((existente) => existente && setPerfil(existente))
+      .catch(() => setErro("Não conseguimos abrir o perfil. Confira a internet e tente de novo."));
   }, [editandoId]);
 
   const muda = <K extends keyof PerfilCrianca>(campo: K, valor: PerfilCrianca[K]) => {
@@ -117,7 +119,7 @@ export function Questionario() {
     topo.current?.scrollIntoView({ block: "start" });
   }
 
-  function avancar() {
+  async function avancar() {
     if (passo === 0) {
       if (!perfil.nome.trim()) return setErro("Escreva o nome da criança.");
       if (!perfil.idade) return setErro("Escolha a idade.");
@@ -126,8 +128,14 @@ export function Questionario() {
       if (!f.duracoes.includes(perfil.duracao)) muda("duracao", f.duracoes[0]);
     }
     if (passo < PASSOS.length - 1) return irPara(passo + 1);
-    const salvo = salvarPerfil(perfil);
-    router.push(`/?nova=${salvo.id}`);
+    setSalvando(true);
+    try {
+      const salvo = await salvarPerfil(perfil);
+      router.push(`/?nova=${salvo.id}`);
+    } catch {
+      setSalvando(false);
+      setErro("Não conseguimos salvar agora. Confira a internet e tente de novo.");
+    }
   }
 
   function adicionarPessoa() {
@@ -421,8 +429,18 @@ export function Questionario() {
         )}
 
         <div className="sticky bottom-0 mt-auto bg-fundo pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <button type="submit" className="h-14 w-full rounded-full bg-destaque text-lg font-extrabold text-sobre-destaque active:scale-95">
-            {passo < PASSOS.length - 1 ? "Continuar" : editandoId ? "Salvar alterações" : "Salvar perfil"}
+          <button
+            type="submit"
+            disabled={salvando}
+            className="h-14 w-full rounded-full bg-destaque text-lg font-extrabold text-sobre-destaque active:scale-95 disabled:opacity-60"
+          >
+            {passo < PASSOS.length - 1
+              ? "Continuar"
+              : salvando
+                ? "Salvando..."
+                : editandoId
+                  ? "Salvar alterações"
+                  : "Salvar perfil"}
           </button>
           {passo > 0 && passo < PASSOS.length - 1 && (
             <button type="button" onClick={() => irPara(passo + 1)} className="mt-1 h-11 w-full font-semibold text-suave">

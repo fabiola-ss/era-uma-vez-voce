@@ -7,13 +7,26 @@ import { listarPerfis, type PerfilCrianca } from "@/lib/perfis";
 export function HoraDaHistoria() {
   const [criancas, setCriancas] = useState<PerfilCrianca[] | null>(null);
   const [escolhida, setEscolhida] = useState<string>("");
+  const [falhou, setFalhou] = useState(false);
 
   useEffect(() => {
-    const lista = listarPerfis();
-    setCriancas(lista);
-    const nova = new URLSearchParams(window.location.search).get("nova");
-    setEscolhida(lista.find((c) => c.id === nova)?.id ?? lista[0]?.id ?? "");
+    listarPerfis()
+      .then((lista) => {
+        setCriancas(lista);
+        const nova = new URLSearchParams(window.location.search).get("nova");
+        setEscolhida(lista.find((c) => c.id === nova)?.id ?? lista[0]?.id ?? "");
+      })
+      .catch(() => setFalhou(true));
   }, []);
+
+  if (falhou) {
+    return (
+      <div role="alert">
+        <h1 className="text-2xl font-extrabold">Sem conexão agora</h1>
+        <p className="mt-1 text-suave">Não conseguimos carregar as crianças. Confira a internet e abra o app de novo.</p>
+      </div>
+    );
+  }
 
   // Enquanto lê o aparelho, reserva o espaço para a tela não "pular".
   if (criancas === null) return <div className="h-48" />;

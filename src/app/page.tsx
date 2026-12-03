@@ -4,6 +4,7 @@ import { Cena } from "@/components/Cena";
 import { SeletorTema } from "@/components/SeletorTema";
 import { AvisoInstalar } from "@/components/AvisoInstalar";
 import { HoraDaHistoria } from "@/components/HoraDaHistoria";
+import { BotaoSair } from "@/components/BotaoSair";
 import { historiasRecentes } from "@/lib/exemplo";
 
 export default function Inicio() {
@@ -14,6 +15,9 @@ export default function Inicio() {
         <div>
           <p className="font-titulo text-lg font-bold leading-none">Era Uma Vez Você</p>
           <p className="text-sm text-suave">Boa noite, família</p>
+        </div>
+        <div className="ml-auto">
+          <BotaoSair />
         </div>
       </header>
 
