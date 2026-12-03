@@ -1,28 +1,261 @@
-/* Página de vendas clara: entradas suaves e enfeites que flutuam devagar. */
+/*
+  Animações da página de vendas, só com CSS (a versão do GitHub não tem JavaScript).
+  Uma curva só para tudo, durações parecidas, nada brusco.
+  Quem pede "reduzir movimento" no celular vê tudo parado (regra global no globals.css).
+*/
 
+/* ---------- Topo: entrada em sequência ao abrir ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .entra {
-    animation: entra 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: sobe 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(var(--i, 0) * 110ms);
   }
-  .entra2 {
-    animation: entra 0.8s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  /* Blocos do mosaico: surgem com um leve "pop" e depois boiam devagar. */
+  .bloco {
+    animation:
+      surge 0.9s cubic-bezier(0.34, 1.4, 0.5, 1) both,
+      boia 5s ease-in-out infinite alternate;
+    animation-delay: calc(250ms + var(--i, 0) * 120ms), calc(1.2s + var(--i, 0) * 0.7s);
   }
+
+  /* Cada ilustração tem seu jeitinho. */
+  .foguete {
+    animation: foguete 2.8s ease-in-out infinite;
+  }
+  .lua {
+    animation: balanca 4s ease-in-out infinite;
+    transform-origin: 50% 20%;
+  }
+  .cachorro {
+    animation: abana 3.2s ease-in-out infinite;
+    transform-origin: 50% 90%;
+  }
+  .livro {
+    animation: respira 3.6s ease-in-out infinite;
+  }
+
+  /* Estrelinhas soltas. */
   .flutua {
     animation: flutua 4.5s ease-in-out infinite alternate;
   }
   .flutua2 {
     animation: flutua 5.5s 0.8s ease-in-out infinite alternate;
   }
+  .pisca {
+    animation: pisca 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--i, 0) * 0.6s);
+  }
+
+  /* Traço dourado que se desenha sob a palavra em destaque. */
+  .traco path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: desenha 0.9s 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  }
+
+  /* Setinha do botão: um empurrãozinho de tempos em tempos. */
+  .seta {
+    animation: cutuca 3.2s ease-in-out infinite;
+  }
+
+  /* Botão "Criar" dentro do celular: um anel que pulsa, como um convite ao toque. */
+  .toque {
+    position: relative;
+  }
+  .toque::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border-radius: 999px;
+    border: 2px solid #f5c86a;
+    animation: anel 2.4s ease-out infinite;
+  }
+
+  /* Respostas das dúvidas abrem deslizando. */
+  .duvida[open] .resposta {
+    animation: sobe 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
 }
-@keyframes entra {
+
+/* ---------- Ao rolar: cada parte aparece quando entra na tela ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .revela,
+    .vem,
+    .leque,
+    .pop,
+    .destaque {
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry calc(var(--i, 0) * 6%) entry calc(55% + var(--i, 0) * 6%);
+    }
+    .revela {
+      animation-name: sobe;
+    }
+    /* Cartões que chegam de lado, alternando. */
+    .vem {
+      animation-name: vemDoLado;
+    }
+    /* Cartões do "Depois do Fim": abrem como um leque. */
+    .leque {
+      animation-name: leque;
+    }
+    .pop {
+      animation-name: surge;
+    }
+    .destaque {
+      animation-name: cresce;
+    }
+    /* O traço do preço se desenha quando o título aparece. */
+    .tracoRolagem path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: desenha linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 35%;
+    }
+  }
+}
+
+/* ---------- Barra fixa de compra no celular: sobe depois do topo ---------- */
+.barra {
+  display: none;
+}
+@supports (animation-timeline: scroll()) {
+  .barra {
+    display: flex;
+    animation: barra linear both;
+    animation-timeline: scroll(root);
+    animation-range: 520px 640px;
+  }
+}
+
+/* ---------- Movimentos ---------- */
+@keyframes sobe {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(22px);
+  }
+}
+@keyframes surge {
+  from {
+    opacity: 0;
+    transform: scale(0.7) translateY(16px);
+  }
+}
+@keyframes cresce {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(24px);
+  }
+}
+@keyframes vemDoLado {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--lado, 1) * 36px));
+  }
+}
+@keyframes leque {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(calc(var(--lado, 1) * 6deg));
+  }
+}
+@keyframes boia {
+  to {
+    transform: translateY(-6px);
+  }
+}
+@keyframes foguete {
+  0%,
+  100% {
+    transform: translateY(4px) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+@keyframes balanca {
+  0%,
+  100% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes abana {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  70% {
+    transform: rotate(-7deg);
+  }
+  80% {
+    transform: rotate(7deg);
+  }
+  90% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes respira {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
   }
 }
 @keyframes flutua {
   to {
-    transform: translateY(-8px) rotate(4deg);
+    transform: translateY(-8px) rotate(6deg);
+  }
+}
+@keyframes pisca {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes desenha {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes cutuca {
+  0%,
+  80%,
+  100% {
+    transform: translate(0, 0);
+  }
+  88% {
+    transform: translate(3px, -3px);
+  }
+}
+@keyframes anel {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.18, 1.5);
+  }
+}
+@keyframes barra {
+  from {
+    opacity: 0;
+    transform: translateY(120%);
   }
 }
 
@@ -32,4 +265,11 @@
 }
 .duvida[open] .sinal {
   transform: rotate(45deg);
+}
+
+/* A barra de compra é só do celular. */
+@media (min-width: 768px) {
+  .barra {
+    display: none;
+  }
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Playfair_Display } from "next/font/google";
 import {
   ArrowUpRight,
@@ -42,13 +43,21 @@ export const metadata: Metadata = {
 // fundo #FBFAFF · lavanda clara #F1EEFF · tinta #121638 · texto suave #55587E
 // blocos: lavanda #C9C4F2 · céu #A9D4F5 · pêssego #F8B99F · ouro #F5C86A · menta #A6DEC6
 
+/** Variáveis de animação (ordem e lado) passadas pelo estilo. */
+const v = (o: Record<string, number>) => o as CSSProperties;
+
 const titulo = "font-[family-name:var(--fonte-elegante)] font-medium tracking-[-0.01em]";
 
 /** Traço dourado à mão sob a palavra em destaque. */
-function Sublinhado() {
+function Sublinhado({ rolagem = false }: { rolagem?: boolean }) {
   return (
-    <svg viewBox="0 0 200 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full" aria-hidden>
-      <path d="M3 10 C 50 3, 120 2, 197 7" fill="none" stroke="#F5C86A" strokeWidth="5" strokeLinecap="round" />
+    <svg
+      viewBox="0 0 200 14"
+      preserveAspectRatio="none"
+      className={`${rolagem ? s.tracoRolagem : s.traco} absolute -bottom-2 left-0 h-3 w-full`}
+      aria-hidden
+    >
+      <path pathLength={1} d="M3 10 C 50 3, 120 2, 197 7" fill="none" stroke="#F5C86A" strokeWidth="5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -63,7 +72,7 @@ function BotaoComprar({ largo = false }: { largo?: boolean }) {
     >
       Quero começar
       <span className="grid size-10 place-items-center rounded-full bg-[#F5C86A] text-[#121638] transition-transform group-hover:rotate-45">
-        <ArrowUpRight size={20} weight="bold" aria-hidden />
+        <ArrowUpRight size={20} weight="bold" className={s.seta} aria-hidden />
       </span>
     </a>
   );
@@ -74,18 +83,22 @@ function Bloco({
   cor,
   Icone,
   iconeCor,
+  jeito,
+  i,
   className = "",
 }: {
   cor: string;
   Icone: typeof Star;
   iconeCor: string;
+  jeito: string;
+  i: number;
   className?: string;
 }) {
   return (
-    <div className={`relative grid place-items-center overflow-hidden rounded-[28px] ${cor} ${className}`}>
+    <div className={`${s.bloco} relative grid place-items-center overflow-hidden rounded-[28px] ${cor} ${className}`} style={v({ "--i": i })}>
       <span className="absolute -right-6 -top-6 size-24 rounded-full bg-white/25" aria-hidden />
       <span className="absolute -bottom-8 -left-4 size-28 rounded-full bg-white/20" aria-hidden />
-      <Icone size={84} weight="duotone" className={`relative ${iconeCor}`} aria-hidden />
+      <Icone size={84} weight="duotone" className={`${jeito} relative ${iconeCor}`} aria-hidden />
     </div>
   );
 }
@@ -121,7 +134,7 @@ function CelularInicio() {
         <p className="mt-1 rounded-xl border-2 border-[#EEEAFF]/15 bg-[#121638] px-2.5 py-2 text-[11px] text-[#AEABDB]">
           um foguete feito de estrelas
         </p>
-        <p className="mt-3 grid h-10 place-items-center rounded-full bg-[#F5C86A] text-[13px] font-extrabold text-[#121638]">
+        <p className={`${s.toque} mt-3 grid h-10 place-items-center rounded-full bg-[#F5C86A] text-[13px] font-extrabold text-[#121638]`}>
           Criar a história de Pedro
         </p>
       </div>
@@ -180,7 +193,7 @@ const DUVIDAS = [
 export default function PaginaVendas() {
   const palavra = historiaExemplo.palavras[0];
   return (
-    <div className={`${elegante.variable} min-h-dvh bg-[#FBFAFF] font-sans text-[#121638]`}>
+    <div className={`${elegante.variable} min-h-dvh overflow-x-clip bg-[#FBFAFF] font-sans text-[#121638]`}>
       {/* Cabeçalho */}
       <header className="mx-auto flex h-18 max-w-6xl items-center gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
         <Link href="/vendas" className="flex items-center gap-2.5" aria-label="Era Uma Vez Você, início">
@@ -218,12 +231,12 @@ export default function PaginaVendas() {
             aria-hidden
           />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-8 md:grid-cols-[1.05fr_1fr] md:items-center md:px-8 md:pb-24 md:pt-14">
-            <div className={s.entra}>
-              <p className="inline-flex h-9 items-center gap-2 rounded-full border border-[#121638]/10 bg-white px-4 text-sm font-bold text-[#55587E]">
+            <div>
+              <p style={v({ "--i": 0 })} className={`${s.entra} inline-flex h-9 items-center gap-2 rounded-full border border-[#121638]/10 bg-white px-4 text-sm font-bold text-[#55587E]`}>
                 <Star size={16} weight="fill" className="text-[#F5C86A]" aria-hidden />
                 Para crianças de 2 a 8 anos
               </p>
-              <h1 className={`${titulo} mt-5 text-[2.65rem] leading-[1.08] md:text-[3.6rem]`}>
+              <h1 style={v({ "--i": 1 })} className={`${s.entra} ${titulo} mt-5 text-[2.65rem] leading-[1.08] md:text-[3.6rem]`}>
                 Toda noite, uma história em que{" "}
                 <span className="relative inline-block pb-1 italic">
                   seu filho
@@ -231,10 +244,10 @@ export default function PaginaVendas() {
                 </span>{" "}
                 é o herói
               </h1>
-              <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-[#55587E]">
+              <p style={v({ "--i": 2 })} className={`${s.entra} mt-6 max-w-[40ch] text-lg leading-relaxed text-[#55587E]`}>
                 Você conta como a criança é. O app escreve uma história nova, do jeitinho da idade dela.
               </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div style={v({ "--i": 3 })} className={`${s.entra} mt-8 flex flex-col gap-3 sm:flex-row sm:items-center`}>
                 <BotaoComprar />
                 <Link
                   href="/historia/exemplo"
@@ -247,12 +260,12 @@ export default function PaginaVendas() {
             </div>
 
             {/* Mosaico colorido: espaços prontos para fotos reais */}
-            <div className={`${s.entra2} relative pb-8`}>
+            <div className="relative pb-8">
               <div className="grid grid-cols-2 gap-3 md:gap-4">
-                <Bloco cor="bg-[#F8B99F]" Icone={BookOpenText} iconeCor="text-[#B4472A]" className="aspect-square" />
-                <Bloco cor="bg-[#A9D4F5]" Icone={Rocket} iconeCor="text-[#1F5E99]" className="aspect-square translate-y-8" />
-                <Bloco cor="bg-[#C9C4F2]" Icone={MoonStars} iconeCor="text-[#4A43A8]" className="aspect-square" />
-                <Bloco cor="bg-[#F5C86A]" Icone={Dog} iconeCor="text-[#8A5A00]" className="aspect-square translate-y-8" />
+                <Bloco i={0} jeito={s.livro} cor="bg-[#F8B99F]" Icone={BookOpenText} iconeCor="text-[#B4472A]" className="aspect-square" />
+                <Bloco i={1} jeito={s.foguete} cor="bg-[#A9D4F5]" Icone={Rocket} iconeCor="text-[#1F5E99]" className="aspect-square translate-y-8" />
+                <Bloco i={2} jeito={s.lua} cor="bg-[#C9C4F2]" Icone={MoonStars} iconeCor="text-[#4A43A8]" className="aspect-square" />
+                <Bloco i={3} jeito={s.cachorro} cor="bg-[#F5C86A]" Icone={Dog} iconeCor="text-[#8A5A00]" className="aspect-square translate-y-8" />
               </div>
               <Sparkle size={34} weight="fill" className={`${s.flutua} absolute -left-3 top-1/2 text-[#F5C86A]`} aria-hidden />
               <Star size={28} weight="fill" className={`${s.flutua2} absolute -right-2 -top-3 text-[#C9C4F2]`} aria-hidden />
@@ -263,8 +276,8 @@ export default function PaginaVendas() {
         {/* Faixa de valores */}
         <section className="border-y border-[#121638]/[0.07] bg-white">
           <ul className="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:grid-cols-3 md:px-8">
-            {VALORES.map(({ Icone, cor, titulo: t, texto }) => (
-              <li key={t} className="flex items-center gap-4 sm:justify-center">
+            {VALORES.map(({ Icone, cor, titulo: t, texto }, i) => (
+              <li key={t} style={v({ "--i": i })} className={`${s.pop} flex items-center gap-4 sm:justify-center`}>
                 <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${cor}`}>
                   <Icone size={26} weight="duotone" className="text-[#121638]" aria-hidden />
                 </span>
@@ -279,11 +292,11 @@ export default function PaginaVendas() {
 
         {/* Como funciona */}
         <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 md:px-8 md:py-28">
-          <h2 className={`${titulo} max-w-[16ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
+          <h2 className={`${s.revela} ${titulo} max-w-[16ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
             Três toques e a história <span className="italic">está pronta</span>
           </h2>
           <div className="mt-10 grid gap-4 md:grid-cols-[1fr_1.1fr] md:grid-rows-2">
-            <div className="relative order-2 overflow-hidden rounded-[32px] bg-[#EDE9FF] p-7 pb-0 md:order-none md:col-start-2 md:row-span-2 md:row-start-1 md:p-9 md:pb-0">
+            <div style={v({ "--lado": 1, "--i": 1 })} className={`${s.vem} relative order-2 overflow-hidden rounded-[32px] bg-[#EDE9FF] p-7 pb-0 md:order-none md:col-start-2 md:row-span-2 md:row-start-1 md:p-9 md:pb-0`}>
               <p className={`${titulo} text-[1.7rem] leading-tight`}>Escolha a criança e toque em Criar</p>
               <p className="mt-2 max-w-[36ch] text-[16px] leading-relaxed text-[#55587E]">
                 Se quiser, diga o tema da noite. Em cerca de um minuto, a história está pronta para ler.
@@ -292,7 +305,7 @@ export default function PaginaVendas() {
                 <CelularInicio />
               </div>
             </div>
-            <div className="order-1 rounded-[32px] bg-[#FFE9DF] p-7 md:order-none md:col-start-1 md:row-start-1 md:p-9">
+            <div style={v({ "--lado": -1 })} className={`${s.vem} order-1 rounded-[32px] bg-[#FFE9DF] p-7 md:order-none md:col-start-1 md:row-start-1 md:p-9`}>
               <span className="grid size-12 place-items-center rounded-2xl bg-[#F8B99F]">
                 <NotePencil size={26} weight="duotone" aria-hidden />
               </span>
@@ -301,7 +314,7 @@ export default function PaginaVendas() {
                 Nome, jeito de ser, bichinho, cor favorita, as pessoas queridas e a fase que ele está vivendo. Uma vez só.
               </p>
             </div>
-            <div className="order-3 rounded-[32px] bg-[#E4F5EC] p-7 md:order-none md:col-start-1 md:row-start-2 md:p-9">
+            <div style={v({ "--lado": -1, "--i": 1 })} className={`${s.vem} order-3 rounded-[32px] bg-[#E4F5EC] p-7 md:order-none md:col-start-1 md:row-start-2 md:p-9`}>
               <span className="grid size-12 place-items-center rounded-2xl bg-[#A6DEC6]">
                 <MoonStars size={26} weight="duotone" aria-hidden />
               </span>
@@ -317,17 +330,17 @@ export default function PaginaVendas() {
         <section className="bg-[#F1EEFF]">
           <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-2 md:items-center md:px-8 md:py-28">
             <div>
-              <h2 className={`${titulo} text-[2.3rem] leading-[1.1] md:text-5xl`}>
+              <h2 className={`${s.revela} ${titulo} text-[2.3rem] leading-[1.1] md:text-5xl`}>
                 Depois do Fim, <span className="italic">um momento só de vocês</span>
               </h2>
-              <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-[#55587E]">
+              <p className={`${s.revela} mt-5 max-w-[44ch] text-[17px] leading-relaxed text-[#55587E]`}>
                 Cada história termina com uma lição, palavras novas para aprender e perguntas para conversar. As respostas
                 vão para o diário de memórias.
               </p>
               <p className="mt-8 text-sm font-bold text-[#55587E]">Histórias que acolhem cada fase</p>
               <ul className="mt-3 flex flex-wrap gap-2">
-                {FASES.map((f) => (
-                  <li key={f} className="rounded-full border border-[#121638]/10 bg-white px-4 py-2 text-[15px] font-semibold">
+                {FASES.map((f, i) => (
+                  <li key={f} style={v({ "--i": i })} className={`${s.pop} rounded-full border border-[#121638]/10 bg-white px-4 py-2 text-[15px] font-semibold`}>
                     {f}
                   </li>
                 ))}
@@ -335,20 +348,20 @@ export default function PaginaVendas() {
             </div>
 
             <div className="relative mx-auto grid w-full max-w-md gap-4">
-              <div className="-rotate-2 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]">
+              <div style={v({ "--lado": -1 })} className={`${s.leque} -rotate-2 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]`}>
                 <p className="flex items-center gap-2 text-sm font-bold text-[#B4472A]">
                   <TextAa size={18} weight="bold" aria-hidden /> Palavra nova de hoje
                 </p>
                 <p className={`${titulo} mt-2 text-4xl`}>{palavra.termo}</p>
                 <p className="mt-2 text-[16px] leading-relaxed text-[#55587E]">{palavra.significado}</p>
               </div>
-              <div className="ml-6 rotate-1 rounded-[28px] bg-[#FFF4DA] p-6">
+              <div style={v({ "--lado": 1, "--i": 1 })} className={`${s.leque} ml-6 rotate-1 rounded-[28px] bg-[#FFF4DA] p-6`}>
                 <p className="flex items-center gap-2 text-sm font-bold text-[#8A5A00]">
                   <ChatsCircle size={18} weight="bold" aria-hidden /> Para conversar com Pedro
                 </p>
                 <p className="mt-2 text-[17px] font-semibold leading-snug">{historiaExemplo.perguntas[0]}</p>
               </div>
-              <div className="-rotate-1 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]">
+              <div style={v({ "--lado": -1, "--i": 2 })} className={`${s.leque} -rotate-1 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]`}>
                 <p className="flex items-center gap-2 text-sm font-bold text-[#4A43A8]">
                   <Heart size={18} weight="fill" aria-hidden /> Diário de memórias
                 </p>
@@ -363,22 +376,22 @@ export default function PaginaVendas() {
 
         {/* Preço */}
         <section id="preco" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 md:px-8 md:py-28">
-          <h2 className={`${titulo} mx-auto max-w-[18ch] text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>
+          <h2 className={`${s.revela} ${titulo} mx-auto max-w-[18ch] text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>
             Um ano de histórias,{" "}
             <span className="relative inline-block pb-1 italic">
               pagamento único
-              <Sublinhado />
+              <Sublinhado rolagem />
             </span>
           </h2>
 
           <div className="mx-auto mt-14 grid max-w-5xl gap-4 md:grid-cols-[1fr_1.25fr_1fr] md:items-center">
-            <div className="order-2 rounded-[28px] bg-[#E4F5EC] p-7 md:order-1">
+            <div style={v({ "--lado": -1, "--i": 1 })} className={`${s.vem} order-2 rounded-[28px] bg-[#E4F5EC] p-7 md:order-1`}>
               <ShieldCheck size={34} weight="duotone" aria-hidden />
               <p className={`${titulo} mt-4 text-2xl`}>Garantia de 7 dias</p>
               <p className="mt-2 text-[15px] leading-relaxed text-[#55587E]">Se não for para a sua família, devolvemos o valor inteiro.</p>
             </div>
 
-            <div className="relative order-1 rounded-[32px] border border-[#121638]/10 bg-white p-7 pt-10 shadow-[0_30px_70px_-35px_rgb(18_22_56/0.45)] md:order-2 md:p-9 md:pt-11">
+            <div className={`${s.destaque} relative order-1 rounded-[32px] border border-[#121638]/10 bg-white p-7 pt-10 shadow-[0_30px_70px_-35px_rgb(18_22_56/0.45)] md:order-2 md:p-9 md:pt-11`}>
               <span className="absolute -top-4 left-1/2 inline-flex h-8 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#F5C86A] px-4 text-sm font-bold">
                 Acesso por 12 meses
               </span>
@@ -400,7 +413,7 @@ export default function PaginaVendas() {
               </div>
             </div>
 
-            <div className="order-3 rounded-[28px] bg-[#FFE9DF] p-7">
+            <div style={v({ "--lado": 1, "--i": 1 })} className={`${s.vem} order-3 rounded-[28px] bg-[#FFE9DF] p-7`}>
               <DeviceMobile size={34} weight="duotone" aria-hidden />
               <p className={`${titulo} mt-4 text-2xl`}>Direto no celular</p>
               <p className="mt-2 text-[15px] leading-relaxed text-[#55587E]">Sem loja de aplicativos. Abra o link e coloque na tela inicial.</p>
@@ -411,17 +424,17 @@ export default function PaginaVendas() {
         {/* Dúvidas */}
         <section id="duvidas" className="scroll-mt-6 border-t border-[#121638]/[0.07] bg-white px-4 py-20 md:px-8 md:py-28">
           <div className="mx-auto max-w-3xl">
-            <h2 className={`${titulo} text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>Dúvidas de mães e pais</h2>
+            <h2 className={`${s.revela} ${titulo} text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>Dúvidas de mães e pais</h2>
             <div className="mt-10 divide-y divide-[#121638]/10 border-y border-[#121638]/10">
-              {DUVIDAS.map((d) => (
-                <details key={d.p} className={s.duvida}>
+              {DUVIDAS.map((d, i) => (
+                <details key={d.p} style={v({ "--i": i })} className={`${s.duvida} ${s.revela}`}>
                   <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-bold">
                     {d.p}
                     <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#F1EEFF]">
                       <Plus size={18} weight="bold" className={`${s.sinal} transition-transform`} aria-hidden />
                     </span>
                   </summary>
-                  <p className="pb-5 pr-12 text-[16px] leading-relaxed text-[#55587E]">{d.r}</p>
+                  <p className={`${s.resposta} pb-5 pr-12 text-[16px] leading-relaxed text-[#55587E]`}>{d.r}</p>
                 </details>
               ))}
             </div>
@@ -430,9 +443,9 @@ export default function PaginaVendas() {
 
         {/* Fechamento */}
         <section className="bg-white px-4 pb-16 md:px-8">
-          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-gradient-to-br from-[#EDE9FF] via-[#F6F0FF] to-[#FFF1D6] px-6 py-16 text-center md:py-20">
-            <MoonStars size={46} weight="duotone" className="mx-auto text-[#4A43A8]" aria-hidden />
-            <h2 className={`${titulo} mx-auto mt-5 max-w-[18ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
+          <div className={`${s.destaque} relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-gradient-to-br from-[#EDE9FF] via-[#F6F0FF] to-[#FFF1D6] px-6 py-16 text-center md:py-20`}>
+            <MoonStars size={46} weight="duotone" className={`${s.lua} mx-auto text-[#4A43A8]`} aria-hidden />
+            <h2 className={`${s.revela} ${titulo} mx-auto mt-5 max-w-[18ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
               A próxima história pode ser <span className="italic">hoje à noite</span>
             </h2>
             <div className="mt-8">
@@ -444,7 +457,7 @@ export default function PaginaVendas() {
         </section>
       </main>
 
-      <footer className="bg-white px-4 pb-[max(2rem,env(safe-area-inset-bottom))] md:px-8">
+      <footer className="bg-white px-4 pb-28 md:px-8 md:pb-8">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-[#121638]/10 pt-6 text-sm text-[#55587E] md:flex-row md:items-center md:justify-between">
           <p>© 2026 Era Uma Vez Você</p>
           <Link href="/entrar" className="inline-flex h-11 items-center font-semibold hover:text-[#121638]">
@@ -452,6 +465,17 @@ export default function PaginaVendas() {
           </Link>
         </div>
       </footer>
+
+      {/* Barra de compra no celular: sobe quando a pessoa passa do topo */}
+      <div
+        className={`${s.barra} fixed inset-x-0 bottom-0 z-40 items-center justify-between gap-3 border-t border-[#121638]/10 bg-white/90 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-md`}
+      >
+        <p className="leading-tight">
+          <span className={`${titulo} block text-2xl font-semibold`}>{PRECO_ANUAL}</span>
+          <span className="block text-[13px] text-[#55587E]">um ano de histórias</span>
+        </p>
+        <BotaoComprar />
+      </div>
     </div>
   );
 }
