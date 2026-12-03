@@ -60,6 +60,18 @@ Observação: com R$ 8/mês, a taxa fixa por cobrança consome quase metade do v
 - Respeitar os gostos e as pessoas do perfil.
 - Português do Brasil.
 
+## Histórias por idade e palavras novas
+
+Cada história se adapta à faixa de idade da criança (regras completas em `src/lib/idade.ts`):
+
+| Faixa | Frases | Enredo | Palavras novas | Durações |
+|---|---|---|---|---|
+| 2 e 3 anos | até 8 palavras, repetição e sons | dia a dia, sem conflito | 1, concreta (ex.: girassol) | 5 ou 8 min |
+| 4 e 5 anos | até 12 palavras, diálogos simples | pequeno problema resolvido, sentimentos nomeados | 2 (ex.: constelação, sussurrar) | 5, 8 ou 10 min |
+| 6 a 8 anos | até 18 palavras, descrições | aventura leve com desafio e decisões | 3 (ex.: persistente, horizonte) | 5, 10 ou 15 min |
+
+As palavras novas aparecem naturalmente na história e, no fim, cada uma ganha um significado simples e uma frase "para usar amanhã".
+
 ## Privacidade (LGPD)
 
 - Coletar só o necessário (não pedir foto, sobrenome nem endereço da criança).

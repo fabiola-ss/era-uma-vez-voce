@@ -83,9 +83,18 @@ export function Leitura({ historia, crianca }: { historia: Historia; crianca: Cr
         </div>
 
         <div className="rounded-3xl bg-superficie p-5">
-          <p className="text-sm font-extrabold text-destaque">Palavra do dia</p>
-          <p className="mt-1 font-titulo text-3xl font-extrabold">{historia.palavra.termo}</p>
-          <p className="mt-1 text-lg leading-relaxed">{historia.palavra.significado}</p>
+          <p className="text-sm font-extrabold text-destaque">
+            {historia.palavras.length === 1 ? "Palavra nova de hoje" : "Palavras novas de hoje"}
+          </p>
+          <ul className="mt-1 divide-y divide-tinta/10">
+            {historia.palavras.map((p) => (
+              <li key={p.termo} className="py-3 first:pt-1 last:pb-0">
+                <p className="font-titulo text-3xl font-extrabold">{p.termo}</p>
+                <p className="mt-1 text-lg leading-relaxed">{p.significado}</p>
+                <p className="mt-2 text-[15px] italic text-suave">Para usar amanhã: “{p.exemplo}”</p>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="rounded-3xl bg-superficie p-5">
