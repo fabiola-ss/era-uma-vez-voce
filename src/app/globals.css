@@ -77,24 +77,27 @@
   --font-sans: var(--fonte-texto);
 }
 
-html {
-  background: var(--t-fundo);
-}
+/* Na camada base, para que as classes utilitárias possam trocar a fonte. */
+@layer base {
+  html {
+    background: var(--t-fundo);
+  }
 
-body {
-  background: var(--t-fundo);
-  color: var(--t-tinta);
-  font-family: var(--fonte-texto), system-ui, sans-serif;
-  transition: background-color 0.4s, color 0.4s;
-  -webkit-tap-highlight-color: transparent;
-}
+  body {
+    background: var(--t-fundo);
+    color: var(--t-tinta);
+    font-family: var(--fonte-texto), system-ui, sans-serif;
+    transition: background-color 0.4s, color 0.4s;
+    -webkit-tap-highlight-color: transparent;
+  }
 
-h1,
-h2,
-h3 {
-  font-family: var(--fonte-titulo), var(--fonte-texto), sans-serif;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  h1,
+  h2,
+  h3 {
+    font-family: var(--fonte-titulo), var(--fonte-texto), sans-serif;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

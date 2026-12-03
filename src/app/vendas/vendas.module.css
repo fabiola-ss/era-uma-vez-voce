@@ -1,45 +1,5 @@
-/* Céu estrelado do topo: pontinhos de luz em camadas, sem imagem. */
-.ceu {
-  background-color: #121638;
-  background-image:
-    radial-gradient(1.5px 1.5px at 12% 18%, rgb(238 234 255 / 0.9), transparent 60%),
-    radial-gradient(1px 1px at 28% 62%, rgb(238 234 255 / 0.7), transparent 60%),
-    radial-gradient(2px 2px at 46% 22%, rgb(245 200 106 / 0.9), transparent 60%),
-    radial-gradient(1px 1px at 63% 74%, rgb(238 234 255 / 0.6), transparent 60%),
-    radial-gradient(1.5px 1.5px at 78% 12%, rgb(238 234 255 / 0.8), transparent 60%),
-    radial-gradient(1px 1px at 88% 48%, rgb(174 171 219 / 0.8), transparent 60%),
-    radial-gradient(2px 2px at 8% 82%, rgb(245 200 106 / 0.7), transparent 60%),
-    radial-gradient(1px 1px at 55% 90%, rgb(238 234 255 / 0.5), transparent 60%),
-    radial-gradient(1.5px 1.5px at 35% 40%, rgb(238 234 255 / 0.85), transparent 60%),
-    radial-gradient(1px 1px at 70% 35%, rgb(245 200 106 / 0.8), transparent 60%),
-    radial-gradient(1.5px 1.5px at 95% 70%, rgb(238 234 255 / 0.7), transparent 60%),
-    radial-gradient(1px 1px at 20% 30%, rgb(174 171 219 / 0.9), transparent 60%);
-  background-size: 220px 200px;
-}
+/* Página de vendas clara: entradas suaves e enfeites que flutuam devagar. */
 
-/* Cartão claro com a "aba" no topo, onde fica o selo da marca. */
-.cartao {
-  position: relative;
-}
-.cartao::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -2.25rem;
-  width: 9.5rem;
-  height: 4rem;
-  transform: translateX(-50%);
-  border-radius: 2.5rem 2.5rem 0 0;
-  background: inherit;
-}
-.selo {
-  position: absolute;
-  left: 50%;
-  top: -1.75rem;
-  transform: translateX(-50%);
-}
-
-/* Entrada do topo, uma vez, ao abrir a página. */
 @media (prefers-reduced-motion: no-preference) {
   .entra {
     animation: entra 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -48,7 +8,10 @@
     animation: entra 0.8s 0.15s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
   .flutua {
-    animation: flutua 5s ease-in-out infinite alternate;
+    animation: flutua 4.5s ease-in-out infinite alternate;
+  }
+  .flutua2 {
+    animation: flutua 5.5s 0.8s ease-in-out infinite alternate;
   }
 }
 @keyframes entra {
@@ -59,58 +22,7 @@
 }
 @keyframes flutua {
   to {
-    transform: translateY(-8px);
-  }
-}
-
-/* Estrelas piscando e uma estrela cadente de vez em quando. */
-.pisca {
-  opacity: 0.85;
-}
-.cadente {
-  left: 55%;
-  top: 10%;
-  width: 120px;
-  height: 2px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, rgb(238 234 255 / 0), rgb(238 234 255 / 0.95));
-  transform: rotate(-28deg);
-  opacity: 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .pisca {
-    animation: pisca 3.6s ease-in-out infinite;
-  }
-  .cadente {
-    animation: cadente 9s 2s ease-out infinite;
-  }
-}
-@keyframes pisca {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes cadente {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) rotate(-28deg);
-  }
-  3% {
-    opacity: 1;
-  }
-  10% {
-    opacity: 0;
-    transform: translate(-260px, 140px) rotate(-28deg);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-260px, 140px) rotate(-28deg);
+    transform: translateY(-8px) rotate(4deg);
   }
 }
 

@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Playfair_Display } from "next/font/google";
 import {
   ArrowUpRight,
   BookOpenText,
+  ChatsCircle,
   Check,
   DeviceMobile,
   Dog,
   Heart,
-  Moon,
   MoonStars,
-  Palette,
+  NotePencil,
   Plus,
   Rocket,
   ShieldCheck,
-  Smiley,
   Sparkle,
   Star,
+  Student,
+  Sun,
+  TextAa,
 } from "@phosphor-icons/react/dist/ssr";
 import { Logo } from "@/components/Logo";
 import { historiaExemplo } from "@/lib/exemplo";
 import { LINK_COMPRA, PRECO_ANUAL } from "@/lib/oferta";
 import s from "./vendas.module.css";
+
+const elegante = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["500", "600"],
+  style: ["normal", "italic"],
+  variable: "--fonte-elegante",
+});
 
 export const metadata: Metadata = {
   title: "Era Uma Vez Você | Histórias de dormir em que seu filho é o herói",
@@ -28,61 +38,65 @@ export const metadata: Metadata = {
     "Uma história nova por noite, feita para a idade da criança, com o nome, os gostos e as pessoas queridas dela. Para crianças de 2 a 8 anos.",
 };
 
-// Paleta da marca (Noite Estrelada).
-// noite #121638 · noite clara #1E2452 · ouro #F5C86A · lavanda #AEABDB · lua #EEEAFF
+// Paleta clara da página de vendas (o app mantém o modo noturno).
+// fundo #FBFAFF · lavanda clara #F1EEFF · tinta #121638 · texto suave #55587E
+// blocos: lavanda #C9C4F2 · céu #A9D4F5 · pêssego #F8B99F · ouro #F5C86A · menta #A6DEC6
 
-function BotaoComprar({ escuro = false, largo = false }: { escuro?: boolean; largo?: boolean }) {
+const titulo = "font-[family-name:var(--fonte-elegante)] font-medium tracking-[-0.01em]";
+
+/** Traço dourado à mão sob a palavra em destaque. */
+function Sublinhado() {
+  return (
+    <svg viewBox="0 0 200 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full" aria-hidden>
+      <path d="M3 10 C 50 3, 120 2, 197 7" fill="none" stroke="#F5C86A" strokeWidth="5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function BotaoComprar({ largo = false }: { largo?: boolean }) {
   return (
     <a
       href={LINK_COMPRA}
-      className={`group inline-flex h-14 items-center justify-between gap-4 rounded-full pl-6 pr-2 text-lg font-extrabold transition-transform hover:-translate-y-0.5 active:scale-[0.98] ${
-        escuro ? "bg-[#121638] text-[#EEEAFF]" : "bg-[#F5C86A] text-[#121638]"
-      } ${largo ? "w-full" : ""}`}
+      className={`group inline-flex h-14 items-center justify-center gap-3 rounded-full bg-[#121638] pl-7 pr-2 text-[17px] font-bold text-white shadow-[0_12px_30px_-12px_rgb(18_22_56/0.6)] transition-transform hover:-translate-y-0.5 active:scale-[0.98] ${
+        largo ? "w-full justify-between" : ""
+      }`}
     >
       Quero começar
-      <span
-        className={`grid size-10 place-items-center rounded-full transition-transform group-hover:rotate-45 ${
-          escuro ? "bg-[#F5C86A] text-[#121638]" : "bg-[#121638] text-[#F5C86A]"
-        }`}
-      >
+      <span className="grid size-10 place-items-center rounded-full bg-[#F5C86A] text-[#121638] transition-transform group-hover:rotate-45">
         <ArrowUpRight size={20} weight="bold" aria-hidden />
       </span>
     </a>
   );
 }
 
-/** Prévia real da tela de leitura do app, com a história de exemplo. */
-function CelularLeitura({ className = "" }: { className?: string }) {
+/** Bloco colorido com ilustração. Pode receber uma foto real no lugar, depois. */
+function Bloco({
+  cor,
+  Icone,
+  iconeCor,
+  className = "",
+}: {
+  cor: string;
+  Icone: typeof Star;
+  iconeCor: string;
+  className?: string;
+}) {
   return (
-    <div
-      className={`relative mx-auto w-[248px] rounded-[42px] border-[7px] border-[#0B0E26] bg-[#121638] p-4 pt-7 shadow-[0_30px_80px_-20px_rgb(5_7_25/0.8)] ${className}`}
-    >
-      <span className="absolute left-1/2 top-2 h-4 w-20 -translate-x-1/2 rounded-full bg-[#0B0E26]" aria-hidden />
-      <div className="h-24 overflow-hidden rounded-3xl bg-gradient-to-b from-[#1E2452] to-[#2B3170]">
-        <div className="flex h-full items-start justify-end p-4">
-          <MoonStars size={34} weight="fill" className="text-[#F5C86A]" aria-hidden />
-        </div>
-      </div>
-      <p className="mt-4 font-titulo text-xl font-extrabold leading-tight text-[#EEEAFF]">{historiaExemplo.titulo}</p>
-      <p className="mt-1 text-[11px] text-[#AEABDB]">{historiaExemplo.minutos} min de leitura, para Pedro, 5 anos</p>
-      <div className="relative mt-3 max-h-40 space-y-2 overflow-hidden text-[12.5px] leading-relaxed text-[#EEEAFF]/90">
-        <p>{historiaExemplo.paragrafos[0]}</p>
-        <p>{historiaExemplo.paragrafos[1]}</p>
-        <span className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#121638]" aria-hidden />
-      </div>
+    <div className={`relative grid place-items-center overflow-hidden rounded-[28px] ${cor} ${className}`}>
+      <span className="absolute -right-6 -top-6 size-24 rounded-full bg-white/25" aria-hidden />
+      <span className="absolute -bottom-8 -left-4 size-28 rounded-full bg-white/20" aria-hidden />
+      <Icone size={84} weight="duotone" className={`relative ${iconeCor}`} aria-hidden />
     </div>
   );
 }
 
-/** Prévia real da tela inicial do app: escolher a criança e criar a história. */
-function CelularInicio({ className = "" }: { className?: string }) {
+/** Prévia real da tela inicial do app (modo noturno do app). */
+function CelularInicio() {
   return (
-    <div
-      className={`relative mx-auto w-[248px] rounded-[42px] border-[7px] border-[#0B0E26] bg-[#121638] p-4 pt-8 shadow-[0_30px_80px_-20px_rgb(5_7_25/0.8)] ${className}`}
-    >
+    <div className="relative mx-auto w-[236px] rounded-[40px] border-[7px] border-[#121638] bg-[#121638] p-3.5 pt-7 shadow-[0_30px_70px_-24px_rgb(18_22_56/0.55)]">
       <span className="absolute left-1/2 top-2 h-4 w-20 -translate-x-1/2 rounded-full bg-[#0B0E26]" aria-hidden />
       <div className="rounded-3xl bg-[#1E2452] p-4">
-        <p className="font-titulo text-xl font-extrabold text-[#EEEAFF]">Hora da história</p>
+        <p className="font-titulo text-lg font-extrabold text-[#EEEAFF]">Hora da história</p>
         <p className="mt-0.5 text-[11px] text-[#AEABDB]">Para quem vai ser a história de hoje?</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           {[
@@ -111,76 +125,29 @@ function CelularInicio({ className = "" }: { className?: string }) {
           Criar a história de Pedro
         </p>
       </div>
-      <p className="mt-4 px-1 text-[11px] font-bold text-[#AEABDB]">Histórias de vocês</p>
-      <div className="mt-2 space-y-1.5 px-1 text-[11px] text-[#EEEAFF]">
-        <p className="truncate rounded-xl bg-[#1E2452] px-2.5 py-2">Pedro e o Foguete de Estrelas</p>
+      <p className="mt-3 px-1 text-[11px] font-bold text-[#AEABDB]">Histórias de vocês</p>
+      <div className="mt-2 space-y-1.5 px-1 pb-1 text-[11px] text-[#EEEAFF]">
+        <p className="truncate rounded-xl bg-[#1E2452] px-2.5 py-2">{historiaExemplo.titulo}</p>
         <p className="truncate rounded-xl bg-[#1E2452] px-2.5 py-2">Alice e a Tartaruga que Brilhava</p>
       </div>
     </div>
   );
 }
 
-// Estrelas do céu: posição (em %), tamanho, cor e atraso do piscar.
-type Estrela = [number, number, number, string, number, "estrela" | "brilho"];
-const ESTRELAS: Estrela[] = [
-  [6, 13, 14, "#F5C86A", 0, "estrela"],
-  [21, 17, 10, "#EEEAFF", 1.2, "brilho"],
-  [36, 12, 18, "#EEEAFF", 2.1, "brilho"],
-  [50, 12, 10, "#AEABDB", 1.8, "estrela"],
-  [63, 15, 16, "#F5C86A", 2.6, "brilho"],
-  [78, 13, 12, "#EEEAFF", 0.3, "estrela"],
-  [95, 34, 12, "#F5C86A", 2.9, "estrela"],
-  [97, 60, 18, "#EEEAFF", 1.5, "brilho"],
-  [93, 88, 10, "#AEABDB", 0.9, "brilho"],
-  [2, 70, 9, "#AEABDB", 2.3, "estrela"],
-  [1, 40, 12, "#EEEAFF", 0.6, "brilho"],
-  [44, 96, 12, "#F5C86A", 3.2, "estrela"],
+const VALORES = [
+  { Icone: Student, cor: "bg-[#C9C4F2]", titulo: "Feita para a idade", texto: "De 2 a 8 anos" },
+  { Icone: TextAa, cor: "bg-[#F8B99F]", titulo: "Palavras novas", texto: "Vocabulário toda noite" },
+  { Icone: Heart, cor: "bg-[#A6DEC6]", titulo: "Momento de vocês", texto: "Conversa e diário" },
 ];
 
-/** Estrelas que piscam devagar. Ficam atrás do conteúdo. */
-function CeuEstrelado({ poucas = false }: { poucas?: boolean }) {
-  const lista = poucas ? ESTRELAS.filter((_, i) => i % 2 === 0) : ESTRELAS;
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      {lista.map(([x, y, tam, cor, atraso, tipo], i) => {
-        const Icone = tipo === "estrela" ? Star : Sparkle;
-        return (
-          <Icone
-            key={i}
-            size={tam}
-            weight="fill"
-            className={`${s.pisca} absolute`}
-            style={{ left: `${x}%`, top: `${y}%`, color: cor, animationDelay: `${atraso}s` }}
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-const TEMAS_DA_VIDA = [
-  { texto: "Medo do escuro", estilo: "bg-[#121638] text-[#EEEAFF] -rotate-6" },
-  { texto: "Palavras novas", estilo: "bg-[#EEEAFF] text-[#121638] rotate-3" },
-  { texto: "Coragem", estilo: "bg-[#EEEAFF] text-[#121638] -rotate-3" },
-  { texto: "Escola nova", estilo: "bg-[#121638] text-[#EEEAFF] rotate-6" },
-  { texto: "Irmãozinho chegando", estilo: "bg-[#EEEAFF] text-[#121638] rotate-2" },
-  { texto: "Gentileza", estilo: "bg-[#4A4F8C] text-[#EEEAFF] -rotate-2" },
-];
-
-const RESPOSTAS = [
-  { texto: "Pedro, 5 anos", Icone: Smiley, lado: "md:col-start-1 md:row-start-1 md:justify-self-end", destaque: false },
-  { texto: "Ama foguetes e estrelas", Icone: Rocket, lado: "md:col-start-3 md:row-start-1", destaque: true },
-  { texto: "Tem um cachorro, o Thor", Icone: Dog, lado: "md:col-start-1 md:row-start-2 md:justify-self-end", destaque: true },
-  { texto: "Cor favorita: azul", Icone: Palette, lado: "md:col-start-3 md:row-start-2", destaque: false },
-  { texto: "Anda com medo do escuro", Icone: Moon, lado: "md:col-start-1 md:row-start-3 md:justify-self-end", destaque: false },
-];
+const FASES = ["Medo do escuro", "Escola nova", "Irmãozinho chegando", "Largar a fralda", "Coragem", "Gentileza", "Dormir no próprio quarto"];
 
 const INCLUI = [
   "Uma história nova por noite",
   "Um perfil para cada filho",
   "Lição, palavras novas e perguntas",
   "Diário de memórias",
-  "4 temas de cores para escolher",
+  "Modo noturno e 4 temas de cores",
 ];
 
 const DUVIDAS = [
@@ -211,237 +178,250 @@ const DUVIDAS = [
 ];
 
 export default function PaginaVendas() {
+  const palavra = historiaExemplo.palavras[0];
   return (
-    <div className="min-h-dvh bg-[#121638] font-sans text-[#EEEAFF]">
-      {/* Topo */}
-      <section className={`${s.ceu} relative overflow-hidden`}>
-        <CeuEstrelado />
-        <span className={`${s.cadente} pointer-events-none absolute`} aria-hidden />
-        <Moon
-          size={220}
-          weight="fill"
-          className="pointer-events-none absolute right-4 top-[76px] size-[84px] text-[#F5C86A] drop-shadow-[0_0_36px_rgba(245,200,106,0.55)] md:right-[7%] md:top-16 md:size-[200px]"
-          aria-hidden
-        />
-        <header className="relative mx-auto flex h-18 max-w-6xl items-center gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
-          <Link href="/vendas" className="flex items-center gap-2.5" aria-label="Era Uma Vez Você, início">
-            <Logo tamanho={36} />
-            <span className="font-titulo text-lg font-extrabold leading-none">
-              Era Uma Vez <span className="text-[#F5C86A]">Você</span>
-            </span>
-          </Link>
-          <nav className="ml-auto hidden items-center gap-7 text-[15px] font-semibold text-[#AEABDB] md:flex" aria-label="Página">
-            <a href="#como-funciona" className="hover:text-[#EEEAFF]">
-              Como funciona
-            </a>
-            <a href="#preco" className="hover:text-[#EEEAFF]">
-              Preço
-            </a>
-            <a href="#duvidas" className="hover:text-[#EEEAFF]">
-              Dúvidas
-            </a>
-          </nav>
-          <Link
-            href="/entrar"
-            className="ml-auto inline-flex h-11 items-center rounded-full bg-[#EEEAFF]/10 px-5 text-[15px] font-bold transition-colors hover:bg-[#EEEAFF]/20 md:ml-6"
-          >
-            Entrar
-          </Link>
-        </header>
-
-        <div className="relative mx-auto grid max-w-6xl gap-10 px-4 pb-24 pt-24 md:grid-cols-[1.35fr_1fr] md:items-end md:px-8 md:pb-32 md:pt-56">
-          <div className={s.entra}>
-            <h1 className="font-titulo text-[2.6rem] font-extrabold leading-[1.05] md:text-6xl">
-              Histórias de dormir em que <span className="text-[#F5C86A]">seu filho</span> é o herói
-            </h1>
-            <p className="mt-5 max-w-[34ch] text-lg leading-relaxed text-[#AEABDB]">
-              Você conta como a criança é. O app escreve uma história nova, feita para a idade dela, toda noite.
-            </p>
-          </div>
-
-          <div className={`${s.entra2} md:pb-2`}>
-            <div className="flex items-center gap-3">
-              <div className="flex -space-x-3" aria-hidden>
-                <span className="grid size-12 place-items-center rounded-full border-[3px] border-[#121638] bg-[#F5C86A] text-[#121638]">
-                  <Star size={22} weight="fill" />
-                </span>
-                <span className="grid size-12 place-items-center rounded-full border-[3px] border-[#121638] bg-[#AEABDB] text-[#121638]">
-                  <MoonStars size={22} weight="fill" />
-                </span>
-                <span className="grid size-12 place-items-center rounded-full border-[3px] border-[#121638] bg-[#EEEAFF] text-[#121638]">
-                  <Heart size={22} weight="fill" />
-                </span>
-              </div>
-              <p className="font-titulo text-3xl font-extrabold">2 a 8 anos</p>
-            </div>
-            <p className="mt-3 max-w-[32ch] text-[15px] leading-relaxed text-[#AEABDB]">
-              Com o nome, os gostos e as pessoas queridas da criança. E um final calminho, que ajuda a dormir.
-            </p>
-            <div className="mt-6">
-              <BotaoComprar largo />
-            </div>
-          </div>
-        </div>
-      </section>
+    <div className={`${elegante.variable} min-h-dvh bg-[#FBFAFF] font-sans text-[#121638]`}>
+      {/* Cabeçalho */}
+      <header className="mx-auto flex h-18 max-w-6xl items-center gap-3 px-4 pt-[env(safe-area-inset-top)] md:px-8">
+        <Link href="/vendas" className="flex items-center gap-2.5" aria-label="Era Uma Vez Você, início">
+          <Logo tamanho={36} />
+          <span className={`${titulo} text-[19px] font-semibold leading-none`}>Era Uma Vez Você</span>
+        </Link>
+        <nav className="ml-auto hidden items-center gap-7 text-[15px] font-semibold text-[#55587E] md:flex" aria-label="Página">
+          <a href="#como-funciona" className="hover:text-[#121638]">
+            Como funciona
+          </a>
+          <a href="#preco" className="hover:text-[#121638]">
+            Preço
+          </a>
+          <a href="#duvidas" className="hover:text-[#121638]">
+            Dúvidas
+          </a>
+        </nav>
+        <Link
+          href="/entrar"
+          className="ml-auto inline-flex h-11 items-center rounded-full border border-[#121638]/15 bg-white px-5 text-[15px] font-bold transition-colors hover:border-[#121638]/40 md:ml-6"
+        >
+          Entrar
+        </Link>
+      </header>
 
       <main>
-        {/* Como é: cartão claro com o selo */}
-        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-6 px-4 md:px-8">
-          <div className={`${s.cartao} -mt-12 rounded-[36px] bg-[#EEEAFF] p-4 text-[#121638] md:p-6`}>
-            <span className={`${s.selo} grid size-[72px] place-items-center rounded-full border-4 border-[#EEEAFF] bg-[#121638]`}>
-              <Logo tamanho={52} rotulo="Era Uma Vez Você" />
-            </span>
-
-            <div className="grid gap-6 pt-10 md:grid-cols-2 md:items-center md:gap-10 md:pt-6">
-              <div className="rounded-[28px] bg-gradient-to-br from-[#1E2452] to-[#2B3170] py-8 md:py-10">
-                <CelularLeitura />
-              </div>
-              <div className="px-2 pb-2 md:px-0">
-                <span className="inline-flex h-8 items-center rounded-full bg-[#F5C86A] px-4 text-sm font-extrabold">Como é</span>
-                <h2 className="mt-4 font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-[2.6rem]">
-                  Seu filho no centro de cada história
-                </h2>
-                <p className="mt-4 max-w-[46ch] text-[17px] leading-relaxed text-[#3E4370]">
-                  O nome, o bichinho de estimação, a cor favorita, a vovó, o medo do escuro. Tudo vira parte da aventura, contada
-                  do jeito certo para a idade.
-                </p>
+        {/* Topo */}
+        <section className="relative overflow-hidden">
+          <span
+            className="pointer-events-none absolute -left-40 -top-40 size-[520px] rounded-full bg-[radial-gradient(circle,#EDE9FF_0%,transparent_65%)]"
+            aria-hidden
+          />
+          <span
+            className="pointer-events-none absolute -right-40 top-40 size-[480px] rounded-full bg-[radial-gradient(circle,#FFF1D6_0%,transparent_65%)]"
+            aria-hidden
+          />
+          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 pb-16 pt-8 md:grid-cols-[1.05fr_1fr] md:items-center md:px-8 md:pb-24 md:pt-14">
+            <div className={s.entra}>
+              <p className="inline-flex h-9 items-center gap-2 rounded-full border border-[#121638]/10 bg-white px-4 text-sm font-bold text-[#55587E]">
+                <Star size={16} weight="fill" className="text-[#F5C86A]" aria-hidden />
+                Para crianças de 2 a 8 anos
+              </p>
+              <h1 className={`${titulo} mt-5 text-[2.65rem] leading-[1.08] md:text-[3.6rem]`}>
+                Toda noite, uma história em que{" "}
+                <span className="relative inline-block pb-1 italic">
+                  seu filho
+                  <Sublinhado />
+                </span>{" "}
+                é o herói
+              </h1>
+              <p className="mt-6 max-w-[40ch] text-lg leading-relaxed text-[#55587E]">
+                Você conta como a criança é. O app escreve uma história nova, do jeitinho da idade dela.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <BotaoComprar />
                 <Link
                   href="/historia/exemplo"
-                  className="mt-5 inline-flex h-11 items-center gap-2 font-bold text-[#121638] underline decoration-[#F5C86A] decoration-[3px] underline-offset-[6px] transition-colors hover:decoration-[#121638]"
+                  className="inline-flex h-14 items-center justify-center gap-2.5 rounded-full border border-[#121638]/15 bg-white px-6 text-[17px] font-bold transition-colors hover:border-[#121638]/40"
                 >
-                  <BookOpenText size={20} weight="bold" aria-hidden />
+                  <BookOpenText size={22} weight="duotone" className="text-[#F28C6B]" aria-hidden />
                   Ler uma história de exemplo
                 </Link>
               </div>
             </div>
 
-            <div className="mt-4 grid gap-4 md:mt-6 md:grid-cols-2">
-              <div className="flex min-h-64 flex-col justify-between rounded-[28px] bg-[#1E2452] p-6 text-[#EEEAFF]">
-                <div>
-                  <p className="text-sm font-bold text-[#AEABDB]">Depois do Fim</p>
-                  <p className="mt-1 font-titulo text-2xl font-extrabold">Um momento só de vocês</p>
-                </div>
-                <div className="mt-8">
-                  <p className="font-titulo text-xl font-extrabold text-[#F5C86A]">Lição, palavras novas e perguntas</p>
-                  <p className="mt-1 max-w-[40ch] text-[15px] leading-relaxed text-[#AEABDB]">
-                    Para conversar na cama e anotar as respostas no diário de memórias.
-                  </p>
-                </div>
+            {/* Mosaico colorido: espaços prontos para fotos reais */}
+            <div className={`${s.entra2} relative pb-8`}>
+              <div className="grid grid-cols-2 gap-3 md:gap-4">
+                <Bloco cor="bg-[#F8B99F]" Icone={BookOpenText} iconeCor="text-[#B4472A]" className="aspect-square" />
+                <Bloco cor="bg-[#A9D4F5]" Icone={Rocket} iconeCor="text-[#1F5E99]" className="aspect-square translate-y-8" />
+                <Bloco cor="bg-[#C9C4F2]" Icone={MoonStars} iconeCor="text-[#4A43A8]" className="aspect-square" />
+                <Bloco cor="bg-[#F5C86A]" Icone={Dog} iconeCor="text-[#8A5A00]" className="aspect-square translate-y-8" />
               </div>
-
-              <div className="relative flex min-h-72 flex-col overflow-hidden rounded-[28px] bg-[#F5C86A] p-6">
-                <p className="text-sm font-bold text-[#3E4370]">Feita para a idade</p>
-                <p className="mt-1 font-titulo text-2xl font-extrabold">Do jeitinho de 2 a 8 anos</p>
-                <ul className="mt-6 flex flex-wrap justify-center gap-x-1 gap-y-3 md:mt-auto" aria-label="Temas que as histórias acolhem">
-                  {TEMAS_DA_VIDA.map((t) => (
-                    <li key={t.texto} className={`rounded-full px-4 py-2 text-[15px] font-bold shadow-[0_6px_16px_-8px_rgb(18_22_56/0.6)] ${t.estilo}`}>
-                      {t.texto}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <Sparkle size={34} weight="fill" className={`${s.flutua} absolute -left-3 top-1/2 text-[#F5C86A]`} aria-hidden />
+              <Star size={28} weight="fill" className={`${s.flutua2} absolute -right-2 -top-3 text-[#C9C4F2]`} aria-hidden />
             </div>
           </div>
         </section>
 
-        {/* Do perfil para a história */}
-        <section className="relative overflow-hidden">
-          <CeuEstrelado poucas />
-          <div className="relative mx-auto max-w-6xl px-4 py-20 md:px-8 md:py-28">
-          <h2 className="mx-auto max-w-[18ch] text-center font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-5xl">
-            Você conta. <span className="text-[#F5C86A]">A história nasce.</span>
-          </h2>
-          <p className="mx-auto mt-4 max-w-[44ch] text-center text-[17px] leading-relaxed text-[#AEABDB]">
-            Umas perguntas rápidas sobre a criança, uma vez só. Depois, toda noite, é só tocar em Criar.
-          </p>
-
-          <div className="relative mt-12 grid items-center gap-3 md:mt-16 md:grid-cols-[1fr_auto_1fr] md:grid-rows-3 md:gap-x-10 md:gap-y-6">
-            {RESPOSTAS.map(({ texto, Icone, lado, destaque }, i) => (
-              <p
-                key={texto}
-                className={`flex w-fit items-center gap-3 rounded-full py-2 pl-2 pr-5 text-[15px] font-bold ${
-                  destaque ? "bg-[#F5C86A] text-[#121638]" : "bg-[#EEEAFF] text-[#121638]"
-                } ${i % 2 ? "justify-self-end md:justify-self-auto" : ""} ${lado}`}
-              >
-                <span className="grid size-9 place-items-center rounded-full bg-[#121638] text-[#F5C86A]">
-                  <Icone size={18} weight="fill" aria-hidden />
+        {/* Faixa de valores */}
+        <section className="border-y border-[#121638]/[0.07] bg-white">
+          <ul className="mx-auto grid max-w-6xl gap-5 px-4 py-7 sm:grid-cols-3 md:px-8">
+            {VALORES.map(({ Icone, cor, titulo: t, texto }) => (
+              <li key={t} className="flex items-center gap-4 sm:justify-center">
+                <span className={`grid size-12 shrink-0 place-items-center rounded-2xl ${cor}`}>
+                  <Icone size={26} weight="duotone" className="text-[#121638]" aria-hidden />
                 </span>
-                {texto}
-              </p>
+                <span>
+                  <span className={`${titulo} block text-xl`}>{t}</span>
+                  <span className="block text-[15px] text-[#55587E]">{texto}</span>
+                </span>
+              </li>
             ))}
+          </ul>
+        </section>
 
-            <div className="order-first mb-6 md:order-none md:col-start-2 md:row-span-3 md:row-start-1 md:mb-0">
-              <CelularInicio className={s.flutua} />
+        {/* Como funciona */}
+        <section id="como-funciona" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 md:px-8 md:py-28">
+          <h2 className={`${titulo} max-w-[16ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
+            Três toques e a história <span className="italic">está pronta</span>
+          </h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-[1fr_1.1fr] md:grid-rows-2">
+            <div className="relative order-2 overflow-hidden rounded-[32px] bg-[#EDE9FF] p-7 pb-0 md:order-none md:col-start-2 md:row-span-2 md:row-start-1 md:p-9 md:pb-0">
+              <p className={`${titulo} text-[1.7rem] leading-tight`}>Escolha a criança e toque em Criar</p>
+              <p className="mt-2 max-w-[36ch] text-[16px] leading-relaxed text-[#55587E]">
+                Se quiser, diga o tema da noite. Em cerca de um minuto, a história está pronta para ler.
+              </p>
+              <div className="mt-8 translate-y-6">
+                <CelularInicio />
+              </div>
             </div>
-
-            <div className="hidden size-36 place-items-center rounded-[28px] bg-[#1E2452] md:col-start-3 md:row-start-3 md:grid" aria-hidden>
-              <Sparkle size={64} weight="fill" className="text-[#AEABDB]" />
+            <div className="order-1 rounded-[32px] bg-[#FFE9DF] p-7 md:order-none md:col-start-1 md:row-start-1 md:p-9">
+              <span className="grid size-12 place-items-center rounded-2xl bg-[#F8B99F]">
+                <NotePencil size={26} weight="duotone" aria-hidden />
+              </span>
+              <p className={`${titulo} mt-5 text-[1.7rem] leading-tight`}>Conte como seu filho é</p>
+              <p className="mt-2 text-[16px] leading-relaxed text-[#55587E]">
+                Nome, jeito de ser, bichinho, cor favorita, as pessoas queridas e a fase que ele está vivendo. Uma vez só.
+              </p>
+            </div>
+            <div className="order-3 rounded-[32px] bg-[#E4F5EC] p-7 md:order-none md:col-start-1 md:row-start-2 md:p-9">
+              <span className="grid size-12 place-items-center rounded-2xl bg-[#A6DEC6]">
+                <MoonStars size={26} weight="duotone" aria-hidden />
+              </span>
+              <p className={`${titulo} mt-5 text-[1.7rem] leading-tight`}>Leiam juntinhos na cama</p>
+              <p className="mt-2 text-[16px] leading-relaxed text-[#55587E]">
+                Letra grande, modo noturno para não acordar ninguém e um final calmo que ajuda a dormir.
+              </p>
             </div>
           </div>
+        </section>
+
+        {/* Depois do Fim */}
+        <section className="bg-[#F1EEFF]">
+          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 md:grid-cols-2 md:items-center md:px-8 md:py-28">
+            <div>
+              <h2 className={`${titulo} text-[2.3rem] leading-[1.1] md:text-5xl`}>
+                Depois do Fim, <span className="italic">um momento só de vocês</span>
+              </h2>
+              <p className="mt-5 max-w-[44ch] text-[17px] leading-relaxed text-[#55587E]">
+                Cada história termina com uma lição, palavras novas para aprender e perguntas para conversar. As respostas
+                vão para o diário de memórias.
+              </p>
+              <p className="mt-8 text-sm font-bold text-[#55587E]">Histórias que acolhem cada fase</p>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {FASES.map((f) => (
+                  <li key={f} className="rounded-full border border-[#121638]/10 bg-white px-4 py-2 text-[15px] font-semibold">
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="relative mx-auto grid w-full max-w-md gap-4">
+              <div className="-rotate-2 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]">
+                <p className="flex items-center gap-2 text-sm font-bold text-[#B4472A]">
+                  <TextAa size={18} weight="bold" aria-hidden /> Palavra nova de hoje
+                </p>
+                <p className={`${titulo} mt-2 text-4xl`}>{palavra.termo}</p>
+                <p className="mt-2 text-[16px] leading-relaxed text-[#55587E]">{palavra.significado}</p>
+              </div>
+              <div className="ml-6 rotate-1 rounded-[28px] bg-[#FFF4DA] p-6">
+                <p className="flex items-center gap-2 text-sm font-bold text-[#8A5A00]">
+                  <ChatsCircle size={18} weight="bold" aria-hidden /> Para conversar com Pedro
+                </p>
+                <p className="mt-2 text-[17px] font-semibold leading-snug">{historiaExemplo.perguntas[0]}</p>
+              </div>
+              <div className="-rotate-1 rounded-[28px] bg-white p-6 shadow-[0_20px_50px_-30px_rgb(18_22_56/0.5)]">
+                <p className="flex items-center gap-2 text-sm font-bold text-[#4A43A8]">
+                  <Heart size={18} weight="fill" aria-hidden /> Diário de memórias
+                </p>
+                <p className="mt-2 text-[16px] italic leading-relaxed text-[#55587E]">
+                  Pedro disse que a estrelinha ia se chamar Brilhinho.
+                </p>
+              </div>
+              <Sun size={44} weight="duotone" className={`${s.flutua} absolute -right-4 -top-6 text-[#F5C86A]`} aria-hidden />
+            </div>
           </div>
         </section>
 
         {/* Preço */}
-        <section id="preco" className="scroll-mt-6 rounded-t-[40px] bg-[#1E2452] px-4 pb-20 pt-16 md:px-8 md:pb-28 md:pt-20">
-          <div className="mx-auto max-w-6xl">
-            <h2 className="mx-auto max-w-[20ch] text-center font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-5xl">
-              <span className="text-[#F5C86A]">Um ano de histórias</span>, com pagamento único
-            </h2>
+        <section id="preco" className="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 md:px-8 md:py-28">
+          <h2 className={`${titulo} mx-auto max-w-[18ch] text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>
+            Um ano de histórias,{" "}
+            <span className="relative inline-block pb-1 italic">
+              pagamento único
+              <Sublinhado />
+            </span>
+          </h2>
 
-            <div className="mt-12 grid gap-4 md:grid-cols-[1fr_1.2fr_1fr] md:items-center">
-              <div className="order-2 rounded-[28px] bg-[#EEEAFF] p-6 text-[#121638] md:order-1">
-                <ShieldCheck size={34} weight="fill" className="text-[#4A4F8C]" aria-hidden />
-                <p className="mt-4 font-titulo text-2xl font-extrabold">Garantia de 7 dias</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#3E4370]">
-                  Se não for para a sua família, devolvemos o valor inteiro. Sem perguntas.
-                </p>
-              </div>
+          <div className="mx-auto mt-14 grid max-w-5xl gap-4 md:grid-cols-[1fr_1.25fr_1fr] md:items-center">
+            <div className="order-2 rounded-[28px] bg-[#E4F5EC] p-7 md:order-1">
+              <ShieldCheck size={34} weight="duotone" aria-hidden />
+              <p className={`${titulo} mt-4 text-2xl`}>Garantia de 7 dias</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#55587E]">Se não for para a sua família, devolvemos o valor inteiro.</p>
+            </div>
 
-              <div className="relative order-1 rounded-[32px] bg-[#F5C86A] p-6 pt-9 text-[#121638] md:order-2 md:p-8 md:pt-10">
-                <span className="absolute -top-4 left-1/2 inline-flex h-8 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#121638] px-4 text-sm font-bold text-[#F5C86A]">
-                  Acesso por 12 meses
-                </span>
-                <p className="text-center font-bold">Plano anual</p>
-                <p className="mt-1 text-center font-titulo text-6xl font-extrabold">{PRECO_ANUAL}</p>
-                <p className="mt-1 text-center text-[15px] font-semibold text-[#3E4370]">à vista ou parcelado no cartão</p>
-                <ul className="mt-6 space-y-3 border-t-2 border-[#121638]/10 pt-6">
-                  {INCLUI.map((item) => (
-                    <li key={item} className="flex items-center gap-3 text-[16px] font-semibold">
-                      <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#121638] text-[#F5C86A]">
-                        <Check size={14} weight="bold" aria-hidden />
-                      </span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-                <div className="mt-7">
-                  <BotaoComprar escuro largo />
-                </div>
+            <div className="relative order-1 rounded-[32px] border border-[#121638]/10 bg-white p-7 pt-10 shadow-[0_30px_70px_-35px_rgb(18_22_56/0.45)] md:order-2 md:p-9 md:pt-11">
+              <span className="absolute -top-4 left-1/2 inline-flex h-8 -translate-x-1/2 items-center whitespace-nowrap rounded-full bg-[#F5C86A] px-4 text-sm font-bold">
+                Acesso por 12 meses
+              </span>
+              <p className="text-center font-bold text-[#55587E]">Plano anual</p>
+              <p className={`${titulo} mt-1 text-center text-6xl font-semibold`}>{PRECO_ANUAL}</p>
+              <p className="mt-1 text-center text-[15px] text-[#55587E]">à vista ou parcelado no cartão</p>
+              <ul className="mt-6 space-y-3 border-t border-[#121638]/10 pt-6">
+                {INCLUI.map((item) => (
+                  <li key={item} className="flex items-center gap-3 text-[16px] font-semibold">
+                    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-[#EDE9FF] text-[#4A43A8]">
+                      <Check size={14} weight="bold" aria-hidden />
+                    </span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-7">
+                <BotaoComprar largo />
               </div>
+            </div>
 
-              <div className="order-3 rounded-[28px] bg-[#EEEAFF] p-6 text-[#121638]">
-                <DeviceMobile size={34} weight="fill" className="text-[#4A4F8C]" aria-hidden />
-                <p className="mt-4 font-titulo text-2xl font-extrabold">Direto no celular</p>
-                <p className="mt-2 text-[15px] leading-relaxed text-[#3E4370]">
-                  Sem loja de aplicativos. Você abre o link e coloca o app na tela inicial.
-                </p>
-              </div>
+            <div className="order-3 rounded-[28px] bg-[#FFE9DF] p-7">
+              <DeviceMobile size={34} weight="duotone" aria-hidden />
+              <p className={`${titulo} mt-4 text-2xl`}>Direto no celular</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-[#55587E]">Sem loja de aplicativos. Abra o link e coloque na tela inicial.</p>
             </div>
           </div>
         </section>
 
         {/* Dúvidas */}
-        <section id="duvidas" className="scroll-mt-6 bg-[#1E2452] px-4 pb-20 md:px-8 md:pb-28">
+        <section id="duvidas" className="scroll-mt-6 border-t border-[#121638]/[0.07] bg-white px-4 py-20 md:px-8 md:py-28">
           <div className="mx-auto max-w-3xl">
-            <h2 className="text-center font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-5xl">Dúvidas de mães e pais</h2>
-            <div className="mt-10 space-y-3">
+            <h2 className={`${titulo} text-center text-[2.3rem] leading-[1.1] md:text-5xl`}>Dúvidas de mães e pais</h2>
+            <div className="mt-10 divide-y divide-[#121638]/10 border-y border-[#121638]/10">
               {DUVIDAS.map((d) => (
-                <details key={d.p} className={`${s.duvida} group rounded-3xl bg-[#121638] px-5 transition-colors open:bg-[#121638]`}>
+                <details key={d.p} className={s.duvida}>
                   <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 py-4 text-[17px] font-bold">
                     {d.p}
-                    <Plus size={22} weight="bold" className={`${s.sinal} shrink-0 text-[#F5C86A] transition-transform`} aria-hidden />
+                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#F1EEFF]">
+                      <Plus size={18} weight="bold" className={`${s.sinal} transition-transform`} aria-hidden />
+                    </span>
                   </summary>
-                  <p className="pb-5 text-[16px] leading-relaxed text-[#AEABDB]">{d.r}</p>
+                  <p className="pb-5 pr-12 text-[16px] leading-relaxed text-[#55587E]">{d.r}</p>
                 </details>
               ))}
             </div>
@@ -449,26 +429,25 @@ export default function PaginaVendas() {
         </section>
 
         {/* Fechamento */}
-        <section className={`${s.ceu} relative overflow-hidden px-4 py-20 md:px-8 md:py-28`}>
-          <CeuEstrelado />
-          <div className="relative mx-auto max-w-6xl text-center">
-            <span className="inline-block">
-              <Logo tamanho={64} />
-            </span>
-            <h2 className="mx-auto mt-6 max-w-[16ch] font-titulo text-[2rem] font-extrabold leading-[1.1] md:text-5xl">
-              A próxima história pode ser <span className="text-[#F5C86A]">hoje à noite</span>
+        <section className="bg-white px-4 pb-16 md:px-8">
+          <div className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-gradient-to-br from-[#EDE9FF] via-[#F6F0FF] to-[#FFF1D6] px-6 py-16 text-center md:py-20">
+            <MoonStars size={46} weight="duotone" className="mx-auto text-[#4A43A8]" aria-hidden />
+            <h2 className={`${titulo} mx-auto mt-5 max-w-[18ch] text-[2.3rem] leading-[1.1] md:text-5xl`}>
+              A próxima história pode ser <span className="italic">hoje à noite</span>
             </h2>
-            <div className="mx-auto mt-8 max-w-xs">
-              <BotaoComprar largo />
+            <div className="mt-8">
+              <BotaoComprar />
             </div>
+            <Star size={26} weight="fill" className={`${s.flutua} absolute left-[8%] top-10 text-[#F5C86A]`} aria-hidden />
+            <Sparkle size={30} weight="fill" className={`${s.flutua2} absolute bottom-10 right-[9%] text-[#C9C4F2]`} aria-hidden />
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-[#EEEAFF]/10 px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] md:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 text-sm text-[#AEABDB] md:flex-row md:items-center md:justify-between">
+      <footer className="bg-white px-4 pb-[max(2rem,env(safe-area-inset-bottom))] md:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-[#121638]/10 pt-6 text-sm text-[#55587E] md:flex-row md:items-center md:justify-between">
           <p>© 2026 Era Uma Vez Você</p>
-          <Link href="/entrar" className="inline-flex h-11 items-center font-semibold hover:text-[#EEEAFF]">
+          <Link href="/entrar" className="inline-flex h-11 items-center font-semibold hover:text-[#121638]">
             Já é cliente? Entrar no app
           </Link>
         </div>

@@ -52,6 +52,9 @@ html = html.replaceAll('href="/vendas"', 'href="./"');
 html = html.replaceAll('href="/entrar"', `href="${APP}/entrar"`);
 html = html.replaceAll('href="/historia/exemplo"', `href="${APP}/historia/exemplo"`);
 
+// A página de vendas é clara: o fundo da página toda acompanha.
+html = html.replace("</head>", "<style>html,body{background:#FBFAFF}</style></head>");
+
 const sobrou = html.match(/(?:href|src)="\/(?!\/)[^"]*"/g);
 if (sobrou) console.warn("Caminhos que ainda apontam para a raiz:", [...new Set(sobrou)]);
 
