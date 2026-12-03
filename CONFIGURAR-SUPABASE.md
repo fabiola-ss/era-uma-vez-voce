@@ -10,20 +10,21 @@ Passos feitos uma vez, no painel do Supabase (supabase.com/dashboard), projeto `
 
 Cria as tabelas `criancas`, `historias` e `diario`, com as regras de segurança (cada família só vê os próprios dados).
 
-## 2. E-mail com código, em português
+## 2. Login com e-mail e senha
 
-O login é por código de 6 números (funciona dentro do app instalado no iPhone, ao contrário do link).
+O app usa e-mail e senha. Enquanto não houver serviço de e-mail próprio (SMTP), a confirmação de e-mail fica desligada:
 
-1. **Authentication** → **Emails** (ou Email Templates) → **Magic Link**.
-2. Assunto: `Seu código do Era Uma Vez Você`
-3. Corpo: apague o que estiver e cole o conteúdo de `supabase/email-codigo.html`.
-4. **Save**.
+- **Authentication** → **Sign In / Providers** → **Email** → desligar **Confirm email** → **Save**.
+
+Quando o domínio e o SMTP estiverem prontos: religar "Confirm email" e personalizar os e-mails
+(o modelo em português com código está em `supabase/email-codigo.html`, para o caso de voltarmos ao login por código).
 
 ## 3. Endereços permitidos
 
 **Authentication** → **URL Configuration**:
 
-- **Site URL**: o endereço do app publicado (ex.: `https://era-uma-vez-voce.vercel.app`). Enquanto não publicar, use `http://localhost:3000`.
+- **Site URL**: o endereço do app publicado (ex.: `https://eraumavezvoce.online`). Enquanto não publicar, use `http://localhost:3000`.
+- **Redirect URLs**: adicionar `<endereço do app>/nova-senha` (usado pelo "Esqueci minha senha").
 
 ## 4. Envio de e-mails (antes de lançar)
 

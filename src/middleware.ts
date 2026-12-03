@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Páginas abertas sem login.
-const PUBLICAS = ["/entrar", "/historia/exemplo"];
+const PUBLICAS = ["/entrar", "/nova-senha", "/historia/exemplo"];
 
 export async function middleware(request: NextRequest) {
   let resposta = NextResponse.next({ request });
